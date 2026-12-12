@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import extraLessons from "./extraLessons.js";
+import longTypingTexts from "./typingTexts.js";
 
 const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || "").trim().replace(/\/$/, "");
 const supabaseKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
@@ -25,7 +26,7 @@ const starterLessons = [
 // Combineer de 7 startlessen met de 60 aanvullende lessen.
 const lessons = [...starterLessons, ...extraLessons];
 
-const textExercises = [
+const starterTextExercises = [
   { id: 1, title: "Een nieuwe dag", category: "Dagelijks leven", level: "Kort", duration: "1–2 min", text: "De ochtend begint rustig. De zon komt langzaam boven de daken uit en de straten worden wakker. In de keuken staat een kop thee klaar. Vandaag is er weer een nieuwe kans om iets bij te leren. Met een beetje oefening wordt typen elke dag gemakkelijker." },
   { id: 2, title: "Op avontuur in het bos", category: "Natuur", level: "Gemiddeld", duration: "2–3 min", text: "Achter het dorp ligt een groot bos. Smalle paadjes slingeren tussen hoge bomen en groene struiken. Vogels fluiten in de takken en ergens tikt een specht tegen een boomstam. Na een korte wandeling kom je bij een helder meer. Het water is zo stil dat de wolken erin weerspiegeld worden. Wie goed kijkt, ontdekt overal kleine details." },
   { id: 3, title: "De wereld van technologie", category: "Technologie", level: "Gemiddeld", duration: "2–3 min", text: "Technologie verandert voortdurend. Computers helpen mensen om informatie te zoeken, muziek te maken en nieuwe ideeën uit te werken. Toch blijft het belangrijk om zelf kritisch na te denken. Een slim hulpmiddel neemt niet elke beslissing voor je. Wie technologie goed gebruikt, kan er veel mee bereiken. Nieuwsgierigheid en oefenen zijn daarbij belangrijk." },
@@ -35,6 +36,7 @@ const textExercises = [
   { id: 7, title: "Een gezonde digitale balans", category: "Dagelijks leven", level: "Gemiddeld", duration: "2–3 min", text: "Digitale apparaten zijn handig en leuk, maar afwisseling blijft belangrijk. Na een tijdje achter een scherm is het goed om even recht te staan. Je kunt naar buiten gaan, iets drinken of een korte wandeling maken. Daarna kun je met frisse aandacht verder werken. Een goede planning geeft ruimte aan leren, ontspanning, beweging en slaap." },
   { id: 8, title: "De kracht van nauwkeurig typen", category: "Typvaardigheid", level: "Lang", duration: "3–4 min", text: "Goed leren typen vraagt tijd en aandacht. Begin met een rustig tempo en probeer iedere toets met de juiste vinger aan te slaan. Kijk naar de tekst op het scherm in plaats van naar je handen. Wanneer je een fout maakt, verbeter die dan rustig en ga verder. Nauwkeurigheid vormt de basis voor snelheid. Door regelmatig korte teksten te oefenen, bouw je vertrouwen en een gelijkmatig ritme op." }
 ];
+const textExercises = [...starterTextExercises, ...longTypingTexts];
 
 const words = ["toetsenbord","oefenen","snelheid","nauwkeurig","vingers","computer","schrijven","academie","scherm","ritme","leren","resultaat","blauw","toekomst","ontdekken","bliksem","raket","pixel","kracht","wereld","muziek","avontuur","fantasie","energie","kampioen","ruimte","planeet","mysterie","vlieger","robot"];
 const shortWords = ["zon","maan","kat","vis","boek","boom","fiets","ster","lamp","huis","peer","muis","jas","deur","tafel"];
@@ -76,6 +78,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [textSearch, setTextSearch] = useState("");
   const [textCategory, setTextCategory] = useState("Alles");
+  const [textLevel, setTextLevel] = useState("Alle niveaus");
   const [keyboardLayout, setKeyboardLayout] = useState("AZERTY (Belgisch)");
   const [language, setLanguage] = useState("nl");
   const [settingsMessage, setSettingsMessage] = useState("");
@@ -103,6 +106,9 @@ export default function App() {
   const [textValue, setTextValue] = useState("");
   const [textStarted, setTextStarted] = useState(0);
   const [textFinished, setTextFinished] = useState(false);
+  const [textMistakes, setTextMistakes] = useState(0);
+  const [textKeystrokes, setTextKeystrokes] = useState(0);
+  const [textLastResult, setTextLastResult] = useState(null);
   const [coachMessages, setCoachMessages] = useState([]);
   const [coachInput, setCoachInput] = useState("");
   const [coachLoading, setCoachLoading] = useState(false);
@@ -337,19 +343,52 @@ export default function App() {
   function startTextPractice(item) {
     setSelectedText(item);
     setTextValue("");
-    setTextStarted(Date.now());
+    setTextStarted(0);
+    setTextMistakes(0);
+    setTextKeystrokes(0);
+    setTextLastResult(null);
+    setTextFinished(false);
+  }
+
+  function resetTextPractice() {
+    setTextValue("");
+    setTextStarted(0);
+    setTextMistakes(0);
+    setTextKeystrokes(0);
+    setTextLastResult(null);
     setTextFinished(false);
   }
 
   function updateTextValue(value) {
-    if (!textStarted) setTextStarted(Date.now());
+    if (!selectedText || textFinished) return;
+    const now = Date.now();
+    const startedAt = textStarted || now;
+    if (!textStarted) setTextStarted(now);
+    const added = Math.max(0, value.length - textValue.length);
+    let addedErrors = 0;
+    for (let i = textValue.length; i < value.length; i += 1) {
+      if (value[i] !== selectedText.text[i]) addedErrors += 1;
+    }
+    const nextMistakes = textMistakes + addedErrors;
+    const nextKeystrokes = textKeystrokes + added;
+    setTextMistakes(nextMistakes);
+    setTextKeystrokes(nextKeystrokes);
     setTextValue(value);
-    if (selectedText && value === selectedText.text && !textFinished) {
-      setTextFinished(true);
-      const elapsed = Math.max(1, (Date.now() - (textStarted || Date.now())) / 1000);
+
+    if (value === selectedText.text) {
+      const elapsed = Math.max(1, (now - startedAt) / 1000);
       const wpm = calcWpm(value.length, elapsed);
-      const next = { ...stats, attempts: stats.attempts + 1, bestWpm: Math.max(stats.bestWpm, wpm), bestAccuracy: Math.max(stats.bestAccuracy, 100) };
-      persist(next);
+      const accuracy = nextKeystrokes ? Math.max(0, Math.round(((nextKeystrokes - nextMistakes) / nextKeystrokes) * 100)) : 100;
+      const result = { wpm, accuracy, errors: nextMistakes, seconds: Math.round(elapsed) };
+      setTextLastResult(result);
+      setTextFinished(true);
+      persist({
+        ...stats,
+        attempts: stats.attempts + 1,
+        errors: stats.errors + nextMistakes,
+        bestWpm: Math.max(stats.bestWpm, wpm),
+        bestAccuracy: Math.max(stats.bestAccuracy, accuracy)
+      });
     }
   }
 
@@ -460,8 +499,8 @@ export default function App() {
         {page === "lesson" && <><PageTitle eyebrow={lesson.chapter} title={lesson.title} desc={lesson.explain}/><div className="typing-panel"><div className="typing-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} / {lesson.text.length} tekens</span></div><div className="typing-text">{[...lesson.text].map((c,i)=><span key={i} className={i < typed.length ? (typed[i] === c ? "correct-char":"wrong-char") : (i === typed.length ? "current-char":"")}>{c === " " ? "\u00a0" : c}</span>)}</div><input ref={inputRef} className="typing-input" value={typed} onChange={e => typeLesson(e.target.value)} onKeyDown={e => {if(e.key==="Backspace"||e.key==="Delete") e.preventDefault();}} disabled={finished} placeholder="Begin hier te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/><div className="typing-hint">⌨ Gebruik je toetsenbord. Backspace en Delete zijn uitgeschakeld.</div>{finished && <div className="result-box"><h3>Les afgerond! ✨</h3><div className="result-stats"><Stat label="Typesnelheid" value={lastResult.wpm+" WPM"}/><Stat label="Nauwkeurigheid" value={accuracy+"%"}/><Stat label="Fouten" value={lastResult.errors}/></div><button className="primary-btn" onClick={() => setPage("lessons")}>Terug naar lessen →</button></div>}</div><div className="tip-card"><b>💡 Typetip</b><p>Houd je schouders ontspannen, kijk naar het scherm en probeer iedere toets met de juiste vinger aan te slaan.</p></div></>}
         {page === "fingers" && <><PageTitle eyebrow="TECHNIEK & HOUDING" title="Vingerbegeleiding" desc="Ontdek welke vinger bij welke toetsen hoort. Je handen keren steeds terug naar de basisrij."/><div className="finger-layout"><section className="panel"><h3>Toetsenbordindeling: {keyboardLayout}</h3><div className="keyboard"><div className="key-row">{activeKeys.top.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")} key={i}>{k}</div>)}</div><div className="key-row indent">{activeKeys.home.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")+" "+(i===3||i===6?"home-key":"")} key={i}>{k}</div>)}</div><div className="key-row indent-more">{activeKeys.bottom.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")} key={i}>{k}</div>)}</div><div className="space-key">SPATIEBALK · DUIMEN</div><div className="key-legend"><span><i className="legend-dot left"></i> Linkerhand</span><span><i className="legend-dot right"></i> Rechterhand</span><span><i className="legend-dot home"></i> Basispositie</span></div></div></section><section className="panel"><h3>Vingerverdeling</h3><div className="finger-table">{fingerRows.map((r,i)=><div className="finger-row" key={i}><span className={"finger-dot f"+i}></span><b>{r[0]}</b><span>{r.slice(1).join(" · ")}</span></div>)}</div></section></div><section className="panel posture"><h3>De juiste typehouding</h3><div className="posture-grid"><div>🪑<b>Rechtop zitten</b><small>Rug ondersteund, voeten op de grond.</small></div><div>🤲<b>Ontspannen handen</b><small>Polsen recht en vingers licht gebogen.</small></div><div>👀<b>Kijk naar het scherm</b><small>Probeer niet naar je toetsenbord te kijken.</small></div><div>🌿<b>Neem pauzes</b><small>Ontspan regelmatig je handen en schouders.</small></div></div></section></>}
         {page === "games" && <><PageTitle eyebrow="JOUW TYPEBIBLIOTHEEK" title="Typteksten" desc="Ontdek interessante teksten, oefen op je eigen tempo en volg je vooruitgang. Kies een onderwerp dat je leuk vindt en begin met typen."/>
-          {!selectedText ? <><div className="text-library-hero"><div><span className="text-hero-kicker">TYPE ACADEMY · LEES & TYP</span><h2>Elke tekst maakt je <em>sterker.</em></h2><p>Train je vingers met verhalen, weetjes en uitdagingen. Rustig beginnen mag, sneller worden komt vanzelf.</p></div><div className="text-hero-art" aria-hidden="true"><span> Aa </span><b>⌨</b><i>✦</i></div></div><div className="text-library-summary"><div><strong>{textExercises.length}</strong><span>Oefenteksten</span></div><div><strong>4</strong><span>Tekstniveaus</span></div><div><strong>{stats.attempts}</strong><span>Oefenpogingen</span></div><div><strong>{stats.bestWpm}</strong><span>Beste WPM</span></div></div><div className="text-library-toolbar"><div className="text-search-wrap"><span>⌕</span><input aria-label="Zoek een typtekst" value={textSearch} onChange={e=>setTextSearch(e.target.value)} placeholder="Zoek een onderwerp of tekst..."/></div><div className="text-category-filters">{["Alles",...new Set(textExercises.map(item=>item.category))].map(category=><button key={category} className={textCategory===category?"active":""} onClick={()=>setTextCategory(category)}>{category}</button>)}</div></div><div className="text-library-grid">{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).map((item,index)=><button className="text-library-card" key={item.id} onClick={()=>startTextPractice(item)}><div className="text-card-top"><span className="text-card-number">0{index+1}</span><span>{item.category}</span><b>{item.level}</b></div><h3>{item.title}</h3><p>{item.text.slice(0,142)}…</p><div className="text-card-bottom"><span>◷ {item.duration}</span><strong>Tekst openen <span>→</span></strong></div></button>)}</div>{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).length===0&&<div className="text-empty-state">Geen teksten gevonden. Probeer een andere zoekterm.</div>}</> :
-          <section className="panel text-practice-panel"><div className="text-practice-header"><div><span className="eyebrow">{selectedText.category} · {selectedText.level}</span><h2>{selectedText.title}</h2><p>{selectedText.duration} geschatte oefentijd</p></div><button className="outline-btn" onClick={()=>setSelectedText(null)}>← Alle teksten</button></div><div className="text-progress-track"><div style={{width:Math.min(100,textValue.length/selectedText.text.length*100)+"%"}}></div></div><div className="text-reference">{selectedText.text.split("").map((char,index)=><span key={index} className={index<textValue.length?(textValue[index]===char?"text-correct":"text-incorrect"):""}>{char}</span>)}</div><label className="text-input-label" htmlFor="typing-text-input">Jouw typvak</label><textarea id="typing-text-input" className="typing-text-input" value={textValue} onChange={e=>updateTextValue(e.target.value)} placeholder="Klik hier en begin de tekst over te typen..." spellCheck="false" disabled={textFinished}/><div className="text-live-stats"><div><small>VOORTGANG</small><b>{Math.min(100,Math.round(textValue.length/selectedText.text.length*100))}%</b></div><div><small>GETYPT</small><b>{textValue.length}/{selectedText.text.length}</b></div><div><small>FOUTEN</small><b>{Array.from(textValue).filter((ch,i)=>ch!==selectedText.text[i]).length}</b></div><div><small>NAUWKEURIGHEID</small><b>{textValue.length?Math.round(Array.from(textValue).filter((ch,i)=>ch===selectedText.text[i]).length/textValue.length*100):100}%</b></div><div><small>TEMPO</small><b>{textStarted&&textValue.length?Math.round((textValue.length/5)/((Date.now()-textStarted)/60000)):"0"} WPM</b></div></div>{textFinished?<div className="text-finished"><h3>🎉 Tekst voltooid!</h3><p>Je hebt de volledige tekst correct overgetypt. Je beste typesnelheid wordt bijgewerkt.</p><button className="primary-btn" onClick={resetTextPractice}>Opnieuw oefenen</button><button className="outline-btn" onClick={()=>{setSelectedText(null);setTextCategory("Alles");}}>Andere tekst kiezen</button></div>:<div className="text-practice-actions"><button className="outline-btn" onClick={resetTextPractice}>Opnieuw beginnen</button><span>Typ nauwkeurig. De letters kleuren groen bij een juiste aanslag.</span></div>}</section>}
+          {!selectedText ? <><div className="text-library-hero"><div><span className="text-hero-kicker">TYPE ACADEMY · LEES & TYP</span><h2>Elke tekst maakt je <em>sterker.</em></h2><p>Train je vingers met verhalen, weetjes en uitdagingen. Rustig beginnen mag, sneller worden komt vanzelf.</p></div><div className="text-hero-art" aria-hidden="true"><span> Aa </span><b>⌨</b><i>✦</i></div></div><div className="text-library-summary"><div><strong>{textExercises.length}</strong><span>Oefenteksten</span></div><div><strong>{new Set(textExercises.map(item=>item.level)).size}</strong><span>Tekstniveaus</span></div><div><strong>{stats.attempts}</strong><span>Oefenpogingen</span></div><div><strong>{stats.bestWpm}</strong><span>Beste WPM</span></div></div><div className="text-library-toolbar"><div className="text-search-wrap"><span>⌕</span><input aria-label="Zoek een typtekst" value={textSearch} onChange={e=>setTextSearch(e.target.value)} placeholder="Zoek een onderwerp of tekst..."/></div><select className="text-level-filter" aria-label="Filter op niveau" value={textLevel} onChange={e=>setTextLevel(e.target.value)}><option>Alle niveaus</option>{[...new Set(textExercises.map(item=>item.level))].map(level=><option key={level}>{level}</option>)}</select><div className="text-category-filters">{["Alles",...new Set(textExercises.map(item=>item.category))].map(category=><button key={category} className={textCategory===category?"active":""} onClick={()=>setTextCategory(category)}>{category}</button>)}</div></div><div className="text-library-grid">{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&(textLevel==="Alle niveaus"||item.level===textLevel)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).map((item,index)=><button className="text-library-card" key={item.id} onClick={()=>startTextPractice(item)}><div className="text-card-top"><span className="text-card-number">{String(index+1).padStart(2,"0")}</span><span>{item.category}</span><b>{item.level}</b></div><h3>{item.title}</h3><p>{item.text.slice(0,180)}…</p><div className="text-card-bottom"><span>◷ {item.duration} · {item.text.length.toLocaleString("nl-BE")} tekens</span><strong>Tekst openen <span>→</span></strong></div></button>)}</div>{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&(textLevel==="Alle niveaus"||item.level===textLevel)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).length===0&&<div className="text-empty-state">Geen teksten gevonden. Probeer een andere zoekterm of filter.</div>}</> :
+          <section className="panel text-practice-panel"><div className="text-practice-header"><div><span className="eyebrow">{selectedText.category} · {selectedText.level}</span><h2>{selectedText.title}</h2><p>{selectedText.duration} geschatte oefentijd</p></div><button className="outline-btn" onClick={()=>setSelectedText(null)}>← Alle teksten</button></div><div className="text-progress-track"><div style={{width:Math.min(100,textValue.length/selectedText.text.length*100)+"%"}}></div></div><div className="text-reference">{selectedText.text.split("").map((char,index)=><span key={index} className={index<textValue.length?(textValue[index]===char?"text-correct":"text-incorrect"):""}>{char}</span>)}</div><label className="text-input-label" htmlFor="typing-text-input">Jouw typvak</label><textarea id="typing-text-input" className="typing-text-input" value={textValue} onChange={e=>updateTextValue(e.target.value)} placeholder="Klik hier en begin de tekst over te typen..." spellCheck="false" disabled={textFinished}/><div className="text-live-stats"><div><small>VOORTGANG</small><b>{Math.min(100,Math.round(textValue.length/selectedText.text.length*100))}%</b></div><div><small>GETYPT</small><b>{textValue.length}/{selectedText.text.length}</b></div><div><small>FOUTEN</small><b>{textMistakes}</b></div><div><small>NAUWKEURIGHEID</small><b>{textKeystrokes?Math.max(0,Math.round((textKeystrokes-textMistakes)/textKeystrokes*100)):100}%</b></div><div><small>TEMPO</small><b>{textStarted&&textValue.length?calcWpm(textValue.length,Math.max(1,(Date.now()-textStarted)/1000)):"0"} WPM</b></div></div>{textFinished?<div className="text-finished"><h3>🎉 Tekst voltooid!</h3><p>Je hebt deze tekst afgerond. Bekijk je resultaat:</p><div className="text-result-grid"><div><small>SNELHEID</small><b>{textLastResult?.wpm ?? 0} WPM</b></div><div><small>NAUWKEURIGHEID</small><b>{textLastResult?.accuracy ?? 0}%</b></div><div><small>FOUTE AANSLAGEN</small><b>{textLastResult?.errors ?? 0}</b></div><div><small>TIJD</small><b>{textLastResult?.seconds ?? 0}s</b></div></div><button className="primary-btn" onClick={resetTextPractice}>Opnieuw oefenen</button><button className="outline-btn" onClick={()=>{setSelectedText(null);setTextCategory("Alles");setTextLevel("Alle niveaus");}}>Andere tekst kiezen</button></div>:<div className="text-practice-actions"><button className="outline-btn" onClick={resetTextPractice}>Opnieuw beginnen</button><span>Typ nauwkeurig. De letters kleuren groen bij een juiste aanslag. Je voortgang wordt live bijgewerkt.</span></div>}</section>}
         </>}
         {(page === "catcher" || page === "race" || page === "arcade") && <><PageTitle eyebrow={"GAME MODE · "+gameType.toUpperCase()} title={({catcher:"Word Rush",race:"Turbo Race",blitz:"Blitz Mode",precision:"Perfect Type",combo:"Combo Master",sentence:"Sentence Sprint",letters:"Letter Lab",marathon:"Typing Marathon"})[gameType]} desc={({catcher:"Typ woorden en scoor zoveel mogelijk punten.",race:"Ieder juist woord brengt je racewagen dichter bij de finish.",blitz:"Een supersnelle typ-sprint van 60 seconden.",precision:"Nauwkeurigheid is alles. Typ zorgvuldig en verzamel punten.",combo:"Blijf juist typen om je score steeds verder te verhogen.",sentence:"Neem volledige zinnen over en train je typecontrole.",letters:"Korte woorden en snelle reacties: klaar voor de test?",marathon:"Houd je tempo vast tijdens deze lange typuitdaging."})[gameType]}/><section className="game-stage game-stage-modern"><div className="game-hud"><div><small>SCORE</small><b>{gameScore}</b></div><div><small>TIJD</small><b>{gameTime}s</b></div><div><small>GOED GETYPT</small><b>{gameWords}</b></div><div><small>FOUTEN</small><b>{gameErrors}</b></div>{gameType==="combo"&&<div><small>COMBO</small><b>{gameCombo}×</b></div>}</div>{gameType==="catcher" ? <div className="crystal-game">
           <div className="crystal-game-top"><span>💎 VANG KRISTALLEN</span><span>❤️ {gameLives} LEVENS</span><span>+25 PER KRISTAL</span></div>
