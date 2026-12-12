@@ -44,6 +44,8 @@ jobs:
         run: |
           test -n "$VITE_SUPABASE_URL" || (echo "::error::Missing GitHub Actions secret VITE_SUPABASE_URL" && exit 1)
           test -n "$VITE_SUPABASE_ANON_KEY" || (echo "::error::Missing GitHub Actions secret VITE_SUPABASE_ANON_KEY" && exit 1)
+          [[ "$VITE_SUPABASE_URL" =~ ^https://[a-zA-Z0-9-]+\.supabase\.co/?$ ]] || (echo "::error::VITE_SUPABASE_URL must be the Supabase Project URL ending in .supabase.co, not a dashboard URL" && exit 1)
+          [[ "$VITE_SUPABASE_ANON_KEY" == sb_publishable_* || "$VITE_SUPABASE_ANON_KEY" == eyJ* ]] || (echo "::error::VITE_SUPABASE_ANON_KEY must be a Supabase publishable key or legacy anon key" && exit 1)
 
       - name: Build website
         working-directory: source
