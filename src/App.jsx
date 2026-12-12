@@ -16,6 +16,9 @@ const starterLessons = [
   { id: 7, chapter: "Hoofdstuk 3 · Vlot typen", title: "Tempo en ritme", level: "Gevorderd", text: "Rustig typen helpt je om steeds sneller en nauwkeuriger te worden.", explain: "Zoek een gelijkmatig ritme. Snelheid komt vanzelf wanneer je bewegingen zekerder worden." }
 ];
 
+// Combineer de 7 startlessen met de 60 aanvullende lessen.
+const lessons = [...starterLessons, ...extraLessons];
+
 const words = ["toetsenbord","oefenen","snelheid","nauwkeurig","vingers","computer","schrijven","academie","scherm","ritme","leren","resultaat","blauw","toekomst","ontdekken"];
 const emptyStats = { completed: [], attempts: 0, errors: 0, bestWpm: 0, games: 0, words: 0, bestAccuracy: 0 };
 
