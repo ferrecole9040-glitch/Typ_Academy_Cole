@@ -75,6 +75,10 @@ export default function App() {
   const [gameRunning, setGameRunning] = useState(false);
   const [gameType, setGameType] = useState("catcher");
   const [raceProgress, setRaceProgress] = useState(0);
+  const [playerLane, setPlayerLane] = useState(1);
+  const [worldItems, setWorldItems] = useState([]);
+  const [gameLives, setGameLives] = useState(3);
+  const [gameTicks, setGameTicks] = useState(0);
   const inputRef = useRef(null);
   const isGame = page === "catcher" || page === "race";
 
@@ -133,6 +137,41 @@ export default function App() {
   useEffect(() => {
     if (gameRunning && gameType === "race" && raceProgress >= 100) setGameRunning(false);
   }, [raceProgress, gameRunning, gameType]);
+
+
+  useEffect(() => {
+    if (!gameRunning || gameType !== "catcher") return;
+    const timer = setInterval(() => {
+      setGameTicks(t => t + 1);
+      setWorldItems(items => {
+        const moved = items.map(item => ({ ...item, y: item.y + 5 })).filter(item => item.y < 86);
+        const reached = items.filter(item => item.y >= 81);
+        reached.forEach(item => {
+          if (item.lane === playerLane) {
+            if (item.kind === "gem") { setGameScore(score => score + 25); setGameWords(words => words + 1); }
+            else { setGameLives(lives => Math.max(0, lives - 1)); setGameErrors(errors => errors + 1); }
+          }
+        });
+        if (Math.random() < 0.34) moved.push({ id: Date.now() + Math.random(), lane: Math.floor(Math.random()*3), y: 0, kind: Math.random() < 0.72 ? "gem" : "rock" });
+        return moved;
+      });
+    }, 180);
+    return () => clearInterval(timer);
+  }, [gameRunning, gameType, playerLane]);
+
+  useEffect(() => {
+    if (gameRunning && gameType === "catcher" && gameLives <= 0) setGameRunning(false);
+  }, [gameRunning, gameType, gameLives]);
+
+  useEffect(() => {
+    if (!gameRunning || gameType !== "catcher") return;
+    const handleMove = event => {
+      if (["ArrowLeft","a","A"].includes(event.key)) { event.preventDefault(); setPlayerLane(lane => Math.max(0,lane-1)); }
+      if (["ArrowRight","d","D"].includes(event.key)) { event.preventDefault(); setPlayerLane(lane => Math.min(2,lane+1)); }
+    };
+    window.addEventListener("keydown", handleMove);
+    return () => window.removeEventListener("keydown", handleMove);
+  }, [gameRunning, gameType]);
 
   const level = Math.floor(stats.completed.length / 2) + 1;
   const accuracy = lastResult?.accuracy ?? 0;
@@ -230,7 +269,7 @@ export default function App() {
   function startGame(type) {
     setGameType(type); setGameInput(""); setGameWord(type === "sentence" ? sentences[Math.floor(Math.random()*sentences.length)] : type === "letters" ? shortWords[Math.floor(Math.random()*shortWords.length)] : words[Math.floor(Math.random() * words.length)]);
     setGameTime(({catcher:45,race:90,blitz:60,precision:30,combo:45,sentence:90,letters:40,marathon:120})[type] || 60); setGameScore(0); setGameErrors(0); setGameWords(0); setGameCombo(0); setRaceProgress(0);
-    setGameRunning(true); setPage(type === "catcher" ? "catcher" : type === "race" ? "race" : "arcade");
+    setPlayerLane(1); setWorldItems([]); setGameLives(3); setGameTicks(0); setGameRunning(true); setPage(type === "catcher" ? "catcher" : type === "race" ? "race" : "arcade");
     setTimeout(() => document.getElementById("game-input")?.focus(), 100);
   }
 
@@ -299,7 +338,17 @@ export default function App() {
           <GameCard icon="🔤" color="blue" title="Letter Lab" desc="Korte woorden, snelle vingers. Perfect voor een snelle training." tag="40 SEC · REFLEX" onClick={() => startGame("letters")}/>
           <GameCard icon="🏁" color="purple" title="Typing Marathon" desc="Een langere uitdaging met steeds nieuwe woorden." tag="120 SEC · MARATHON" onClick={() => startGame("marathon")}/>
         </div></>}
-        {(page === "catcher" || page === "race" || page === "arcade") && <><PageTitle eyebrow={"GAME MODE · "+gameType.toUpperCase()} title={({catcher:"Word Rush",race:"Turbo Race",blitz:"Blitz Mode",precision:"Perfect Type",combo:"Combo Master",sentence:"Sentence Sprint",letters:"Letter Lab",marathon:"Typing Marathon"})[gameType]} desc={({catcher:"Typ woorden en scoor zoveel mogelijk punten.",race:"Ieder juist woord brengt je racewagen dichter bij de finish.",blitz:"Een supersnelle typ-sprint van 60 seconden.",precision:"Nauwkeurigheid is alles. Typ zorgvuldig en verzamel punten.",combo:"Blijf juist typen om je score steeds verder te verhogen.",sentence:"Neem volledige zinnen over en train je typecontrole.",letters:"Korte woorden en snelle reacties: klaar voor de test?",marathon:"Houd je tempo vast tijdens deze lange typuitdaging."})[gameType]}/><section className="game-stage game-stage-modern"><div className="game-hud"><div><small>SCORE</small><b>{gameScore}</b></div><div><small>TIJD</small><b>{gameTime}s</b></div><div><small>GOED GETYPT</small><b>{gameWords}</b></div><div><small>FOUTEN</small><b>{gameErrors}</b></div>{gameType==="combo"&&<div><small>COMBO</small><b>{gameCombo}×</b></div>}</div><div className={"game-world world-"+gameType}>
+        {(page === "catcher" || page === "race" || page === "arcade") && <><PageTitle eyebrow={"GAME MODE · "+gameType.toUpperCase()} title={({catcher:"Word Rush",race:"Turbo Race",blitz:"Blitz Mode",precision:"Perfect Type",combo:"Combo Master",sentence:"Sentence Sprint",letters:"Letter Lab",marathon:"Typing Marathon"})[gameType]} desc={({catcher:"Typ woorden en scoor zoveel mogelijk punten.",race:"Ieder juist woord brengt je racewagen dichter bij de finish.",blitz:"Een supersnelle typ-sprint van 60 seconden.",precision:"Nauwkeurigheid is alles. Typ zorgvuldig en verzamel punten.",combo:"Blijf juist typen om je score steeds verder te verhogen.",sentence:"Neem volledige zinnen over en train je typecontrole.",letters:"Korte woorden en snelle reacties: klaar voor de test?",marathon:"Houd je tempo vast tijdens deze lange typuitdaging."})[gameType]}/><section className="game-stage game-stage-modern"><div className="game-hud"><div><small>SCORE</small><b>{gameScore}</b></div><div><small>TIJD</small><b>{gameTime}s</b></div><div><small>GOED GETYPT</small><b>{gameWords}</b></div><div><small>FOUTEN</small><b>{gameErrors}</b></div>{gameType==="combo"&&<div><small>COMBO</small><b>{gameCombo}×</b></div>}</div>{gameType==="catcher" ? <div className="crystal-game">
+          <div className="crystal-game-top"><span>💎 VANG KRISTALLEN</span><span>❤️ {gameLives} LEVENS</span><span>+25 PER KRISTAL</span></div>
+          <div className="crystal-lanes">
+            {[0,1,2].map(lane=><div className="crystal-lane" key={lane}>
+              {worldItems.filter(item=>item.lane===lane).map(item=><div key={item.id} className={"falling-item "+item.kind} style={{top:item.y+"%"}}>{item.kind==="gem"?"💎":"🪨"}</div>)}
+              <button className={"fox-player "+(playerLane===lane?"selected":"")} onClick={()=>setPlayerLane(lane)} aria-label={"Ga naar baan "+(lane+1)}>{playerLane===lane?"🦊":""}</button>
+            </div>)}
+          </div>
+          <div className="crystal-controls"><button onClick={()=>setPlayerLane(l=>Math.max(0,l-1))}>⬅ Links</button><span>Gebruik ← → of A / D</span><button onClick={()=>setPlayerLane(l=>Math.min(2,l+1))}>Rechts ➜</button></div>
+          <p className="crystal-instructions">Verplaats de vos naar de vallende kristallen. Ontwijk de rotsblokken en probeer zo lang mogelijk te overleven!</p>
+        </div> : null}<div className={"game-world world-"+gameType}>
           <div className="world-sky"><span className="world-sun"></span><span className="world-cloud cloud-one"></span><span className="world-cloud cloud-two"></span><span className="world-star star-one">✦</span><span className="world-star star-two">✧</span></div>
           <div className="world-island"><div className="island-side"></div><div className="island-top"></div><div className="world-platform platform-back"></div><div className="world-platform platform-front"></div>
             <div className="world-crystal">{({catcher:"💎",race:"🏎️",blitz:"⚡",precision:"🎯",combo:"🔥",sentence:"📜",letters:"🔠",marathon:"🏆"})[gameType]}</div>
@@ -308,7 +357,7 @@ export default function App() {
           </div>
           <div className="world-caption">{({catcher:"KRISTALENEILAND",race:"TURBO CIRCUIT",blitz:"BLIKSEMSPRINT",precision:"PRECISIEPLANEET",combo:"COMBOKASTEEL",sentence:"VERHALENWERELD",letters:"PIXELPARK",marathon:"KAMPIOENENBERG"})[gameType]}</div>
           {gameType==="race"&&<div className="race-progress world-race-progress"><div style={{width:raceProgress+"%"}}></div></div>}
-        </div>{gameRunning?<><div className="target-word">{gameWord}</div><form className="game-form" onSubmit={submitGameWord}><input id="game-input" value={gameInput} onChange={e=>setGameInput(e.target.value)} placeholder={gameType==="sentence"?"Typ de volledige zin...":"Typ hier..."} autoComplete="off" spellCheck="false" autoFocus/><button className="primary-btn">Verstuur ↵</button></form><p className="typing-hint">Tip: typ nauwkeurig. Je score wordt bijgewerkt na ieder juist woord.</p></>:<div className="game-over"><h2>{gameTime===0?"Tijd is om!":"Uitstekend gespeeld!"}</h2><p>Je typte {gameWords} opdrachten goed en behaalde {gameScore} punten.</p><p className="game-result-detail">Fouten: {gameErrors} · Gemiddelde score per opdracht: {gameWords?Math.round(gameScore/gameWords):0}</p><button className="primary-btn" onClick={()=>startGame(gameType)}>Opnieuw spelen ↻</button><button className="outline-btn" onClick={()=>{finishGame();setPage("games");}}>Resultaat bewaren</button></div>}</section></>}
+        </div>{gameRunning && gameType!=="catcher"?<><div className="target-word">{gameWord}</div><form className="game-form" onSubmit={submitGameWord}><input id="game-input" value={gameInput} onChange={e=>setGameInput(e.target.value)} placeholder={gameType==="sentence"?"Typ de volledige zin...":"Typ hier..."} autoComplete="off" spellCheck="false" autoFocus/><button className="primary-btn">Verstuur ↵</button></form><p className="typing-hint">Tip: typ nauwkeurig. Je score wordt bijgewerkt na ieder juist woord.</p></>:!gameRunning?<div className="game-over"><h2>{gameTime===0?"Tijd is om!":"Uitstekend gespeeld!"}</h2><p>Je typte {gameWords} opdrachten goed en behaalde {gameScore} punten.</p><p className="game-result-detail">Fouten: {gameErrors} · Gemiddelde score per opdracht: {gameWords?Math.round(gameScore/gameWords):0}</p><button className="primary-btn" onClick={()=>startGame(gameType)}>Opnieuw spelen ↻</button><button className="outline-btn" onClick={()=>{finishGame();setPage("games");}}>Resultaat bewaren</button></div>}</section></>}
         {page === "progress" && <><PageTitle eyebrow="JOUW RESULTATEN" title="Mijn voortgang" desc="Bekijk hoe je groeit met iedere les en ieder spel."/><section className="streak-card"><div className="streak-flame">🔥</div><div className="streak-copy"><strong>{streakCount} dagen streak</strong><span>Elke dag minstens één les volgen houdt je streak actief.</span>{streakMessage&&<small>{streakMessage}</small>}</div><div className="freeze-pill">❄ {freezeCount} bevriezers</div></section><div className="stats-grid"><Stat icon="▤" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length}/><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"}/><Stat icon="◎" label="Oefenpogingen" value={stats.attempts}/><Stat icon="✳" label="Gemaakte fouten" value={stats.errors}/></div><section className="panel progress-detail"><div className="panel-title"><div><h3>Opleiding</h3><p>Je huidige level is Level {level}.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} lessen voltooid</span><span>{lessons.length-stats.completed.length} te gaan</span></div></section><div className="stats-grid extra-stats"><Stat label="Typgame-sessies" value={stats.games}/><Stat label="Woorden in games" value={stats.words}/><Stat label="Beste nauwkeurigheid" value={stats.bestAccuracy+"%"}/><Stat label="Huidig level" value={level}/></div></>}
         {page === "admin" && user?.email?.toLowerCase() === "ferrecole9040@gmail.com" && <><PageTitle eyebrow="ALLEEN VOOR DE EIGENAAR" title="Beheerdersoverzicht" desc="Aantal unieke accounts dat minstens één typeles heeft gestart."/><section className="panel admin-panel"><div className="eyebrow">UNIEKE LESVOLGERS</div><strong className="admin-count">{lessonParticipantCount === null ? "—" : lessonParticipantCount}</strong><p>Iedere geregistreerde gebruiker telt één keer, ook als die persoon meerdere lessen volgt. Jij telt zelf ook mee wanneer je een les start.</p><button className="outline-btn" onClick={() => supabase.rpc("get_lesson_participant_count").then(({data,error}) => {if(!error)setLessonParticipantCount(Number(data));})}>Teller vernieuwen ↻</button></section></>}
         {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn">{authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">Supabase is nog niet gekoppeld. Je kunt daarom nog geen account maken of typelessen starten. De eigenaar moet eerst de Supabase-URL en publieke anon-key instellen als GitHub Actions-secrets. Daarna kun je gratis registreren en wordt je voortgang online bewaard.</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><p className="settings-note">Je kunt deze keuzes later altijd opnieuw aanpassen. De vingerbegeleiding gebruikt de gekozen toetsenbordindeling.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
