@@ -1,8 +1,210 @@
-export default function App() {
-  return (
-    <main>
-      <h1>Typ_Academy_Cole</h1>
-      <p>Welkom bij jouw eigen typacademie!</p>
-    </main>
-  );
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+
+const lessons = [
+  { id: 1, chapter: "Hoofdstuk 1 · De basis", title: "De basisrij", level: "Beginner", text: "fff jjj fff jjj fj fj jf jf", explain: "Plaats je linker wijsvinger op F en je rechter wijsvinger op J. Voel de kleine streepjes op beide toetsen. Laat je vingers na elke aanslag terugkeren naar de basisrij." },
+  { id: 2, chapter: "Hoofdstuk 1 · De basis", title: "Alle vingers op de basisrij", level: "Beginner", text: "asdf jkl; asdf jkl; alsk dalk fall", explain: "Plaats je vingers op A S D F en J K L ;. Je duimen rusten boven de spatiebalk. Houd je polsen ontspannen." },
+  { id: 3, chapter: "Hoofdstuk 1 · De basis", title: "Korte woorden", level: "Beginner", text: "als dak jas kaas fall sla", explain: "Typ korte woorden zonder naar je toetsenbord te kijken. Kijk naar het scherm en gebruik de juiste vingers." },
+  { id: 4, chapter: "Hoofdstuk 2 · Nieuwe toetsen", title: "De bovenste rij", level: "Starter", text: "qwer uiop twee roep wie weet", explain: "Reik vanuit de basisrij naar de bovenste rij. Breng je vingers na iedere toets terug naar hun rustpositie." },
+  { id: 5, chapter: "Hoofdstuk 2 · Nieuwe toetsen", title: "De onderste rij", level: "Starter", text: "zxcv nm,./ zacht mens van zee", explain: "Beweeg je vingers naar de onderste rij zonder je handen te verplaatsen. Oefen rustig en nauwkeurig." },
+  { id: 6, chapter: "Hoofdstuk 3 · Vlot typen", title: "Zinnen typen", level: "Gevorderd", text: "De zon schijnt vandaag. Ik typ rustig en precies.", explain: "Combineer alle rijen in volledige zinnen. Let op hoofdletters, spaties en leestekens." },
+  { id: 7, chapter: "Hoofdstuk 3 · Vlot typen", title: "Tempo en ritme", level: "Gevorderd", text: "Rustig typen helpt je om steeds sneller en nauwkeuriger te worden.", explain: "Zoek een gelijkmatig ritme. Snelheid komt vanzelf wanneer je bewegingen zekerder worden." }
+];
+
+const words = ["toetsenbord","oefenen","snelheid","nauwkeurig","vingers","computer","schrijven","academie","scherm","ritme","leren","resultaat","blauw","toekomst","ontdekken"];
+const emptyStats = { completed: [], attempts: 0, errors: 0, bestWpm: 0, games: 0, words: 0, bestAccuracy: 0 };
+
+function readLocal() {
+  try { return JSON.parse(localStorage.getItem("tac-progress") || "{}"); } catch { return {}; }
 }
+function calcWpm(chars, seconds) { return seconds > 0 ? Math.round((chars / 5) / (seconds / 60)) : 0; }
+
+export default function App() {
+  const [page, setPage] = useState("dashboard");
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [stats, setStats] = useState(emptyStats);
+  const [authMode, setAuthMode] = useState("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authName, setAuthName] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [lesson, setLesson] = useState(lessons[0]);
+  const [typed, setTyped] = useState("");
+  const [started, setStarted] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [lastResult, setLastResult] = useState(null);
+  const [gameInput, setGameInput] = useState("");
+  const [gameWord, setGameWord] = useState(words[0]);
+  const [gameTime, setGameTime] = useState(45);
+  const [gameScore, setGameScore] = useState(0);
+  const [gameErrors, setGameErrors] = useState(0);
+  const [gameWords, setGameWords] = useState(0);
+  const [gameRunning, setGameRunning] = useState(false);
+  const [gameType, setGameType] = useState("catcher");
+  const [raceProgress, setRaceProgress] = useState(0);
+  const inputRef = useRef(null);
+  const isGame = page === "catcher" || page === "race";
+
+  useEffect(() => {
+    if (!supabase) {
+      const local = readLocal();
+      setStats({ ...emptyStats, ...(local.stats || {}) });
+      setProfile(local.profile || null);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user || !supabase) return;
+    let active = true;
+    async function load() {
+      const [{ data: p }, { data: s }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("progress").select("*").eq("user_id", user.id).maybeSingle()
+      ]);
+      if (!active) return;
+      setProfile(p || { display_name: user.email?.split("@")[0] || "Typist" });
+      if (s) setStats({ ...emptyStats, completed: s.completed_lessons || [], attempts: s.attempts || 0, errors: s.errors || 0, bestWpm: s.best_wpm || 0, games: s.games || 0, words: s.words_typed || 0, bestAccuracy: s.best_accuracy || 0 });
+    }
+    load();
+    return () => { active = false; };
+  }, [user]);
+
+  useEffect(() => {
+    if (!gameRunning) return;
+    if (gameTime <= 0) { setGameRunning(false); return; }
+    const timer = setTimeout(() => setGameTime(t => t - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [gameRunning, gameTime]);
+
+  useEffect(() => {
+    if (gameRunning && gameType === "race" && raceProgress >= 100) setGameRunning(false);
+  }, [raceProgress, gameRunning, gameType]);
+
+  const level = Math.floor(stats.completed.length / 2) + 1;
+  const accuracy = lastResult?.accuracy ?? 0;
+  const progressPercent = Math.round((stats.completed.length / lessons.length) * 100);
+
+  async function persist(next) {
+    setStats(next);
+    if (!supabase) {
+      localStorage.setItem("tac-progress", JSON.stringify({ stats: next, profile }));
+      return;
+    }
+    if (!user) return;
+    await supabase.from("progress").upsert({
+      user_id: user.id, completed_lessons: next.completed, attempts: next.attempts, errors: next.errors,
+      best_wpm: next.bestWpm, games: next.games, words_typed: next.words, best_accuracy: next.bestAccuracy,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+  }
+
+  async function authenticate(e) {
+    e.preventDefault(); setAuthMessage("");
+    if (!supabase) { setAuthMessage("Online accounts zijn nog niet ingesteld. De oefenmodus bewaart je voortgang lokaal."); return; }
+    const result = authMode === "register"
+      ? await supabase.auth.signUp({ email: authEmail, password: authPassword, options: { data: { display_name: authName } } })
+      : await supabase.auth.signInWithPassword({ email: authEmail, password: authPassword });
+    if (result.error) setAuthMessage(result.error.message);
+    else if (authMode === "register") setAuthMessage("Account aangemaakt. Controleer je e-mail als bevestiging ingeschakeld is.");
+    else { setPage("dashboard"); setAuthMessage("Je bent ingelogd."); }
+  }
+
+  async function logout() {
+    if (supabase) await supabase.auth.signOut();
+    setUser(null); setPage("dashboard");
+  }
+
+  function beginLesson(item) {
+    setLesson(item); setTyped(""); setStarted(0); setFinished(false); setLastResult(null); setPage("lesson");
+    setTimeout(() => inputRef.current?.focus(), 100);
+  }
+
+  function typeLesson(value) {
+    if (finished) return;
+    if (!started) setStarted(Date.now());
+    const next = value.slice(0, lesson.text.length);
+    setTyped(next);
+    if (next.length >= lesson.text.length) {
+      const elapsed = Math.max(1, (Date.now() - (started || Date.now())) / 1000);
+      const errors = [...next].filter((c, i) => c !== lesson.text[i]).length;
+      const correct = next.length - errors;
+      const result = { wpm: calcWpm(correct, elapsed), accuracy: Math.round((correct / lesson.text.length) * 100), errors, seconds: Math.round(elapsed) };
+      setLastResult(result); setFinished(true);
+      const completed = [...new Set([...stats.completed, lesson.id])];
+      persist({ ...stats, completed, attempts: stats.attempts + 1, errors: stats.errors + errors, bestWpm: Math.max(stats.bestWpm, result.wpm), bestAccuracy: Math.max(stats.bestAccuracy, result.accuracy) });
+    }
+  }
+
+  function startGame(type) {
+    setGameType(type); setGameInput(""); setGameWord(words[Math.floor(Math.random() * words.length)]);
+    setGameTime(type === "catcher" ? 45 : 90); setGameScore(0); setGameErrors(0); setGameWords(0); setRaceProgress(0);
+    setGameRunning(true); setPage(type === "catcher" ? "catcher" : "race");
+    setTimeout(() => document.getElementById("game-input")?.focus(), 100);
+  }
+
+  function submitGameWord(e) {
+    e.preventDefault();
+    if (!gameRunning || !gameInput.trim()) return;
+    if (gameInput.trim().toLowerCase() === gameWord.toLowerCase()) {
+      setGameScore(s => s + 10); setGameWords(w => w + 1); setRaceProgress(p => Math.min(100, p + 10));
+      setGameWord(words[Math.floor(Math.random() * words.length)]);
+    } else setGameErrors(n => n + 1);
+    setGameInput("");
+  }
+
+  async function finishGame() {
+    setGameRunning(false);
+    const next = { ...stats, games: stats.games + 1, words: stats.words + gameWords, errors: stats.errors + gameErrors };
+    await persist(next);
+  }
+
+  const nav = [
+    ["dashboard","⌂","Dashboard"],["lessons","▤","Typelessen"],["fingers","⌨","Vingerbegeleiding"],
+    ["games","♜","Typgames"],["progress","◷","Mijn voortgang"],["account","◎","Mijn account"]
+  ];
+  const fingerRows = [
+    ["linkerpink","A","Q","Z"],["linkerringvinger","S","W","X"],["linkermiddelvinger","D","E","C"],["linkerwijsvinger","F G","R T","V B"],
+    ["rechterwijsvinger","J H","Y U","N M"],["rechtermiddelvinger","K","I",","],["rechterringvinger","L","O","."],["rechterpink",";","P","/"]
+  ];
+
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">T<span>.</span></div><div><strong>Typ Academy</strong><small>COLE EDITION</small></div></div>
+      <div className="nav-label">MENU</div>
+      <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => setPage(id)}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}</button>)}</nav>
+      <div className="sidebar-bottom"><div className="mini-avatar">{(profile?.display_name || user?.email || "T").slice(0,1).toUpperCase()}</div><div className="user-mini"><strong>{profile?.display_name || user?.email?.split("@")[0] || "Gastgebruiker"}</strong><small>{user ? "Online account" : "Oefenmodus"}</small></div><button className="icon-btn" title="Account" onClick={() => setPage("account")}>⚙</button></div>
+    </aside>
+    <main className="main-area">
+      <header className="topbar"><div className="crumb">Typ Academy <span>/</span> {nav.find(n => n[0] === page)?.[2] || (page === "lesson" ? "Les oefenen" : page === "catcher" ? "Woordenvanger" : "Autorace")}</div><div className="top-actions"><span className="level-pill">✦ Level {level}</span>{user ? <button className="small-btn" onClick={logout}>Uitloggen</button> : <button className="small-btn" onClick={() => {setAuthMode("login");setPage("account");}}>Inloggen</button>}</div></header>
+      <div className="content">
+        {page === "dashboard" && <><div className="welcome-row"><div><div className="eyebrow">JOUW PERSOONLIJKE TYPACADEMIE</div><h1>Blijf groeien<span>.</span></h1><p className="muted">Elke aanslag brengt je dichter bij vlot en foutloos typen.</p></div><div className="date-chip">✦ JOUW TYPREIS</div></div>
+          <section className="hero-card"><div className="hero-copy"><div className="hero-tag">✦ KLAAR VOOR DE VOLGENDE STAP?</div><h2>Typ slimmer.<br/><em>Word sneller.</em></h2><p>Train je vingers, bouw snelheid op en verbeter je nauwkeurigheid — stap voor stap.</p><button className="primary-btn" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>Verder oefenen <span>→</span></button></div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="keyboard-art">⌨</div><div className="float-chip chip-a">WPM <b>{stats.bestWpm}</b></div><div className="float-chip chip-b">ACCURACY <b>{stats.bestAccuracy}%</b></div></div></section>
+          <div className="section-heading"><div><h2>Jouw overzicht</h2><p>Je persoonlijke resultaten in één oogopslag.</p></div><button className="text-btn" onClick={() => setPage("progress")}>Alle statistieken →</button></div>
+          <div className="stats-grid"><Stat icon="◈" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length} note="Blijf oefenen" /><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"} note="Woorden per minuut" /><Stat icon="◎" label="Oefenpogingen" value={stats.attempts} note="Elke poging telt" /><Stat icon="✳" label="Gemaakte fouten" value={stats.errors} note="Leer uit elke fout" /></div>
+          <div className="lower-grid"><section className="panel"><div className="panel-title"><div><h3>Opleidingsvoortgang</h3><p>Je bent goed op weg.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} van {lessons.length} lessen afgerond</span><span>Level {level}</span></div><div className="next-lesson"><div className="lesson-icon">⌨</div><div><b>{lessons.find(l => !stats.completed.includes(l.id))?.title || "Alle lessen afgerond!"}</b><small>{lessons.find(l => !stats.completed.includes(l.id))?.chapter || "Fantastisch werk"}</small></div><button className="round-arrow" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>→</button></div></section>
+          <section className="panel quick-panel"><div className="panel-title"><div><h3>Snelle start</h3><p>Kies je training.</p></div><span className="sparkle">✧</span></div><button className="quick-action" onClick={() => setPage("lessons")}><span className="quick-icon purple">▤</span><span><b>Typelessen</b><small>Leer stap voor stap</small></span><i>→</i></button><button className="quick-action" onClick={() => startGame("catcher")}><span className="quick-icon blue">◉</span><span><b>Woordenvanger</b><small>Vang woorden met je toetsenbord</small></span><i>→</i></button><button className="quick-action" onClick={() => startGame("race")}><span className="quick-icon teal">➤</span><span><b>Autorace</b><small>Race naar de finish</small></span><i>→</i></button></section></div>
+        </>}
+        {page === "lessons" && <><PageTitle eyebrow="DE TYPopleiding" title="Typelessen" desc="Volg de opleiding op jouw tempo. Herhaal lessen zo vaak je wilt."/><div className="lesson-list">{lessons.map((l,i)=><div className="lesson-card" key={l.id}><div className={"lesson-number "+(stats.completed.includes(l.id)?"done":"")}>{stats.completed.includes(l.id)?"✓":String(i+1).padStart(2,"0")}</div><div className="lesson-info"><small>{l.chapter}</small><h3>{l.title}</h3><span>{l.level} · 3–5 minuten</span></div><span className={"status "+(stats.completed.includes(l.id)?"status-done":"")}>{stats.completed.includes(l.id)?"Voltooid":"Te oefenen"}</span><button className="outline-btn" onClick={() => beginLesson(l)}>{stats.completed.includes(l.id)?"Opnieuw":"Start les"} →</button></div>)}</div></>}
+        {page === "lesson" && <><PageTitle eyebrow={lesson.chapter} title={lesson.title} desc={lesson.explain}/><div className="typing-panel"><div className="typing-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} / {lesson.text.length} tekens</span></div><div className="typing-text">{[...lesson.text].map((c,i)=><span key={i} className={i < typed.length ? (typed[i] === c ? "correct-char":"wrong-char") : (i === typed.length ? "current-char":"")}>{c === " " ? "\u00a0" : c}</span>)}</div><input ref={inputRef} className="typing-input" value={typed} onChange={e => typeLesson(e.target.value)} onKeyDown={e => {if(e.key==="Backspace"||e.key==="Delete") e.preventDefault();}} disabled={finished} placeholder="Begin hier te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/><div className="typing-hint">⌨ Gebruik je toetsenbord. Backspace en Delete zijn uitgeschakeld.</div>{finished && <div className="result-box"><h3>Les afgerond! ✨</h3><div className="result-stats"><Stat label="Typesnelheid" value={lastResult.wpm+" WPM"}/><Stat label="Nauwkeurigheid" value={accuracy+"%"}/><Stat label="Fouten" value={lastResult.errors}/></div><button className="primary-btn" onClick={() => setPage("lessons")}>Terug naar lessen →</button></div>}</div><div className="tip-card"><b>💡 Typetip</b><p>Houd je schouders ontspannen, kijk naar het scherm en probeer iedere toets met de juiste vinger aan te slaan.</p></div></>}
+        {page === "fingers" && <><PageTitle eyebrow="TECHNIEK & HOUDING" title="Vingerbegeleiding" desc="Ontdek welke vinger bij welke toetsen hoort. Je handen keren steeds terug naar de basisrij."/><div className="finger-layout"><section className="panel"><h3>De toetsenbordrijen</h3><div className="keyboard"><div className="key-row">{["Q","W","E","R","T","Y","U","I","O","P"].map(k=><div className={"key "+(k<="T"?"left-key":"right-key")} key={k}>{k}</div>)}</div><div className="key-row indent"><div className="key home-key">A</div>{["S","D","F","G","H","J","K","L",";"].map(k=><div className={"key "+("SDFG".includes(k)?"left-key":"right-key")+" "+("FJ".includes(k)?"home-key":"")} key={k}>{k}</div>)}</div><div className="key-row indent-more">{["Z","X","C","V","B","N","M",",",".","/"].map(k=><div className={"key "+("ZXCVB".includes(k)?"left-key":"right-key")} key={k}>{k}</div>)}</div><div className="space-key">SPATIEBALK · DUIMEN</div><div className="key-legend"><span><i className="legend-dot left"></i> Linkerhand</span><span><i className="legend-dot right"></i> Rechterhand</span><span><i className="legend-dot home"></i> Basispositie</span></div></div></section><section className="panel"><h3>Vingerverdeling</h3><div className="finger-table">{fingerRows.map((r,i)=><div className="finger-row" key={i}><span className={"finger-dot f"+i}></span><b>{r[0]}</b><span>{r.slice(1).join(" · ")}</span></div>)}</div></section></div><section className="panel posture"><h3>De juiste typehouding</h3><div className="posture-grid"><div>🪑<b>Rechtop zitten</b><small>Rug ondersteund, voeten op de grond.</small></div><div>🤲<b>Ontspannen handen</b><small>Polsen recht en vingers licht gebogen.</small></div><div>👀<b>Kijk naar het scherm</b><small>Probeer niet naar je toetsenbord te kijken.</small></div><div>🌿<b>Neem pauzes</b><small>Ontspan regelmatig je handen en schouders.</small></div></div></section></>}
+        {page === "games" && <><PageTitle eyebrow="SPELEN & LEREN" title="Typgames" desc="Train je typesnelheid met leuke uitdagingen. Klaar voor de start?"/><div className="game-grid"><GameCard icon="◉" color="purple" title="Woordenvanger" desc="Typ zoveel mogelijk woorden voordat de tijd om is." tag="45 SECONDEN" onClick={() => startGame("catcher")}/><GameCard icon="➤" color="blue" title="Autorace" desc="Typ de woorden, versnel je wagen en bereik de finish." tag="RACE NAAR 100%" onClick={() => startGame("race")}/></div></>}
+        {(page === "catcher" || page === "race") && <><PageTitle eyebrow="TYPGAME · {gameType}" title={page==="catcher"?"Woordenvanger":"Autorace"} desc={page==="catcher"?"Vang de woorden door ze correct te typen. Je hebt 45 seconden.":"Typ de woorden om je racewagen naar de finish te sturen."}/><section className="game-stage"><div className="game-hud"><div><small>SCORE</small><b>{gameScore}</b></div><div><small>TIJD</small><b>{gameTime}s</b></div><div><small>GOED GETYPT</small><b>{gameWords}</b></div><div><small>FOUTEN</small><b>{gameErrors}</b></div></div>{page==="race"?<div className="race-track"><div className="race-road"><span className="race-car" style={{left:raceProgress+"%"}}>🏎️</span><span className="finish">🏁</span></div><div className="race-progress"><div style={{width:raceProgress+"%"}}></div></div><small>FINISHVOORTGANG · {raceProgress}%</small></div>:<div className="catcher-art"><div className="word-orb">✦</div><small>VANG HET VOLGENDE WOORD</small></div>}{gameRunning?<><div className="target-word">{gameWord}</div><form className="game-form" onSubmit={submitGameWord}><input id="game-input" value={gameInput} onChange={e=>setGameInput(e.target.value)} onKeyDown={e=>{if(e.key==="Backspace"||e.key==="Delete")e.preventDefault();}} placeholder="Typ het woord..." autoComplete="off" spellCheck="false"/><button className="primary-btn">Typ ↵</button></form><p className="typing-hint">Backspace en Delete zijn uitgeschakeld tijdens het spel.</p></>:<div className="game-over"><h2>{gameTime===0?"Tijd is om!":"Uitstekend gespeeld!"}</h2><p>Je typte {gameWords} woorden en behaalde {gameScore} punten.</p><button className="primary-btn" onClick={()=>startGame(page==="catcher"?"catcher":"race")}>Opnieuw spelen ↻</button><button className="outline-btn" onClick={()=>{finishGame();setPage("games");}}>Resultaat bewaren</button></div>}</section></>}
+        {page === "progress" && <><PageTitle eyebrow="JOUW RESULTATEN" title="Mijn voortgang" desc="Bekijk hoe je groeit met iedere les en ieder spel."/><div className="stats-grid"><Stat icon="▤" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length}/><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"}/><Stat icon="◎" label="Oefenpogingen" value={stats.attempts}/><Stat icon="✳" label="Gemaakte fouten" value={stats.errors}/></div><section className="panel progress-detail"><div className="panel-title"><div><h3>Opleiding</h3><p>Je huidige level is Level {level}.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} lessen voltooid</span><span>{lessons.length-stats.completed.length} te gaan</span></div></section><div className="stats-grid extra-stats"><Stat label="Typgame-sessies" value={stats.games}/><Stat label="Woorden in games" value={stats.words}/><Stat label="Beste nauwkeurigheid" value={stats.bestAccuracy+"%"}/><Stat label="Huidig level" value={level}/></div></>}
+        {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title="Mijn account" desc="Beheer je account en je persoonlijke typvoortgang."/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn">{authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">Supabase is nog niet gekoppeld. De typlessen en games werken wel. Voeg de omgevingsvariabelen toe om online accounts en synchronisatie te activeren.</p>}</>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
+      </div>
+    </main>
+  </div>;
+}
+
+function Stat({icon,label,value,note}) { return <div className="stat-card"><div className="stat-top"><span>{icon||"✧"}</span><small>{label}</small></div><strong>{value}</strong>{note&&<p>{note}</p>}</div>; }
+function PageTitle({eyebrow,title,desc}) { return <div className="page-title"><div className="eyebrow">{eyebrow}</div><h1>{title}<span>.</span></h1><p>{desc}</p></div>; }
+function GameCard({icon,color,title,desc,tag,onClick}) { return <button className="game-card" onClick={onClick}><div className={"game-icon "+color}>{icon}</div><span className="game-tag">{tag}</span><h2>{title}</h2><p>{desc}</p><strong>Spelen <span>→</span></strong></button>; }
