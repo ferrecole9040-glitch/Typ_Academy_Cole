@@ -1,19 +1,57 @@
-# Typ_Academy_Cole
+# Type Academy Cole
 
-Gratis Nederlandstalige typacademie gebouwd met React, Vite en Supabase.
+Een interactieve typacademie met typelessen, vingerbegeleiding, typgames en persoonlijke voortgang.
 
-## Lokaal starten
-1. Installeer Node.js 20+.
-2. Voer \`npm install\` uit.
-3. Kopieer \`.env.example\` naar \`.env.local\` en vul je Supabase Project URL en publishable/anon key in.
-4. Voer \`npm run dev\` uit.
+## Online accounts instellen (eenmalig)
 
-Zonder Supabase-configuratie werken lessen en games in lokale oefenmodus. Online accounts en synchronisatie vereisen Supabase-configuratie.
+De website gebruikt Supabase voor registratie, inloggen en online opslag van voortgang. De code alleen kan geen Supabase-project voor je aanmaken: de eigenaar moet onderstaande stappen uitvoeren.
 
-## Supabase instellen
-Voer \`supabase/schema.sql\` uit in de Supabase SQL Editor. Schakel Email-provider in bij Authentication. De SQL maakt profielen en voortgang aan en activeert Row Level Security met policies die iedere gebruiker beperken tot de eigen rijen.
+### 1. Maak of open een Supabase-project
 
-Gebruik uitsluitend de publieke publishable/anon key in de frontend. Zet nooit een service_role-key in de website.
+1. Open https://supabase.com/dashboard.
+2. Maak een project aan of open het project dat bij Type Academy Cole hoort.
+3. Ga naar **Project Settings → API**.
+4. Kopieer de **Project URL** en de **publishable key** (of de legacy **anon/public key**).
+5. Gebruik nooit de `service_role`-key in een website.
 
-## GitHub Pages
-De GitHub Actions workflow bouwt en publiceert automatisch bij iedere push naar \`main\`. Stel in GitHub bij Settings → Pages de bron in op **GitHub Actions**. Voor Supabase op GitHub Pages moeten de Vite-variabelen als build environment secrets beschikbaar zijn in de workflow.
+### 2. Maak de databasetabellen aan
+
+1. Open in Supabase **SQL Editor**.
+2. Open in deze GitHub-repository het bestand [supabase/schema.sql](./supabase/schema.sql).
+3. Kopieer de volledige inhoud en voer die één keer uit in de SQL Editor.
+4. Controleer dat de tabellen `profiles`, `progress`, `lesson_participants` en `typing_streaks` zijn aangemaakt.
+
+Het SQL-bestand bevat ook de beveiligingsregels (RLS) en functies voor streaks en de beheerteller.
+
+### 3. Voeg de Supabase-gegevens toe aan GitHub Actions
+
+1. Open de repository op GitHub.
+2. Ga naar **Settings → Secrets and variables → Actions**.
+3. Kies **New repository secret** en voeg deze twee secrets toe:
+   - `VITE_SUPABASE_URL` — de Project URL uit Supabase.
+   - `VITE_SUPABASE_ANON_KEY` — de publishable key of anon/public key uit Supabase.
+4. Sla beide secrets op. Plak ze niet in de broncode of in openbare berichten.
+
+De deploy-workflow controleert voortaan of beide waarden aanwezig zijn. Zonder die waarden stopt de build in plaats van een website zonder werkende online accounts te publiceren.
+
+### 4. Stel e-mailbevestiging en toegestane URL's in
+
+In Supabase **Authentication → URL Configuration**:
+- **Site URL:** de huidige GitHub Pages-site: `https://ferrecole9040-glitch.github.io/Typ_Academy_Cole/`
+- Voeg diezelfde URL toe aan **Redirect URLs**.
+
+Als e-mailbevestiging is ingeschakeld, moet een nieuwe gebruiker eerst de bevestigingsmail openen voordat die kan inloggen. Controleer ook de e-mailtemplate en SMTP-instellingen als bevestigingsmails niet aankomen.
+
+### 5. Publiceer en test
+
+1. Ga naar GitHub **Actions**.
+2. Start de workflow **Deploy Type_Academy_Cole** opnieuw via **Run workflow**, of maak een nieuwe commit.
+3. Wacht tot zowel Build als Deploy groen zijn.
+4. Open de website in een privévenster.
+5. Maak een testaccount aan, bevestig de e-mail (indien gevraagd), log in, voltooi een les en meld je af en opnieuw aan.
+6. Controleer of de voortgang na opnieuw inloggen nog aanwezig is.
+
+## Belangrijk
+
+- De website gebruikt de GitHub Pages-repositorynaam `Typ_Academy_Cole` als Vite-basispad. Als de repository later wordt hernoemd, moet dit pad ook worden aangepast.
+- De openbare Supabase publishable/anon-key mag in de browser worden gebruikt; de `service_role`-key is geheim en mag nooit in GitHub Pages of frontendcode terechtkomen.
