@@ -11,27 +11,30 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Haal bestanden op
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Installeer Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Installeer pakketten
+      - name: Install dependencies
         run: npm install
 
-      - name: Bouw website
+      - name: Build website
         run: npm run build
 
-      - name: Upload website
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -44,6 +47,6 @@ jobs:
     needs: build
 
     steps:
-      - name: Publiceer website
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
