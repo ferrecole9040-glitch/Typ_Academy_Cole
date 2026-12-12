@@ -68,3 +68,40 @@
 .game-result-detail{color:#aaa5bc;font-size:11px}
 @media(max-width:1050px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.game-grid{grid-template-columns:1fr}.game-card{min-height:190px}.games-intro{gap:6px}.games-intro span{font-size:8px;padding:7px 9px}.game-stage-modern{padding:15px}.target-word{font-size:25px}}
+
+
+/* Type Academy Cole — kleurrijke pseudo-3D gamewerelden */
+.game-stage-modern{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,#323b78 0%,#1b1b38 48%,#11111e 100%);border-color:#5b5794}
+.game-world{height:310px;position:relative;overflow:hidden;margin:12px -8px 18px;border-radius:15px;perspective:900px;background:linear-gradient(180deg,#263d79 0%,#5b64a4 55%,#a56eb0 100%);isolation:isolate}
+.world-sky{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#ffb86b55,transparent 55%)}
+.world-sun{position:absolute;width:74px;height:74px;border-radius:50%;right:13%;top:30px;background:linear-gradient(145deg,#fff3b0,#ff9e85);box-shadow:0 0 45px #ffd78c99}
+.world-cloud{position:absolute;width:105px;height:28px;border-radius:50px;background:#ffffff30;filter:blur(1px)}
+.world-cloud:before,.world-cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+.world-cloud:before{width:44px;height:44px;left:18px;top:-20px}.world-cloud:after{width:55px;height:48px;right:13px;top:-25px}
+.cloud-one{top:70px;left:10%;animation:cloud-drift 12s ease-in-out infinite alternate}.cloud-two{top:125px;right:8%;transform:scale(.7);animation:cloud-drift 15s ease-in-out infinite alternate-reverse}
+.world-star{position:absolute;color:#fff4c4;text-shadow:0 0 12px #fff;font-size:23px;animation:star-twinkle 2s ease-in-out infinite alternate}
+.star-one{top:25%;left:30%}.star-two{top:42%;right:29%;animation-delay:.7s}
+.world-island{position:absolute;width:min(72%,500px);height:205px;left:50%;bottom:22px;transform:translateX(-50%) rotateX(13deg);transform-style:preserve-3d}
+.island-top{position:absolute;left:5%;right:5%;top:65px;height:105px;border-radius:50%;background:linear-gradient(160deg,#8de7a2,#39a98d 65%,#267d82);border:4px solid #b1f5c2;box-shadow:inset 0 -12px 0 #247c79,0 16px 0 #754f91,0 28px 30px #090b2b88;transform:rotateX(58deg);z-index:2}
+.island-side{position:absolute;left:10%;right:10%;top:102px;height:85px;border-radius:0 0 48% 48%;background:linear-gradient(90deg,#55408c,#9b5b9e 50%,#51418b);clip-path:polygon(0 0,100% 0,83% 72%,50% 100%,17% 72%);box-shadow:0 20px 20px #1119;z-index:1}
+.world-platform{position:absolute;width:100px;height:32px;border-radius:50%;background:linear-gradient(180deg,#f8d78a,#c77d9b);border:3px solid #fff0bd;transform:rotateX(58deg);z-index:3;box-shadow:0 9px 0 #82548c}
+.platform-back{top:38px;left:18%;transform:scale(.75) rotateX(58deg)}.platform-front{top:130px;right:10%;transform:scale(.65) rotateX(58deg)}
+.world-crystal,.world-character,.world-coin{position:absolute;z-index:5;filter:drop-shadow(0 10px 8px #17102d88);transform-style:preserve-3d}
+.world-crystal{top:20px;left:50%;font-size:58px;transform:translateX(-50%);animation:crystal-float 2.4s ease-in-out infinite}
+.world-character{top:86px;left:28%;font-size:55px;animation:character-bob 1.6s ease-in-out infinite}
+.world-coin{font-size:25px;color:#fff3a0;text-shadow:0 0 12px #fff2a1;animation:coin-spin 3s linear infinite}
+.coin-one{top:32px;left:13%}.coin-two{top:10px;right:17%;animation-delay:.8s}.coin-three{top:112px;right:28%;animation-delay:1.5s}
+.world-caption{position:absolute;bottom:9px;left:0;right:0;text-align:center;color:#fff;font-size:9px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 8px #17102d}
+.world-race-progress{position:absolute;bottom:30px;left:12%;right:12%;height:7px;z-index:8}
+.world-blitz .world-island{filter:hue-rotate(35deg)}.world-precision .world-island{filter:hue-rotate(125deg)}.world-combo .world-island{filter:hue-rotate(-35deg)}.world-sentence .world-island{filter:hue-rotate(65deg)}.world-letters .world-island{filter:hue-rotate(190deg)}.world-marathon .world-island{filter:hue-rotate(250deg)}
+@keyframes crystal-float{0%,100%{translate:0 0;rotate:-7deg}50%{translate:0 -13px;rotate:7deg}}
+@keyframes character-bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes coin-spin{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(.8)}}
+@keyframes cloud-drift{from{translate:-12px 0}to{translate:18px 0}}
+@keyframes star-twinkle{from{opacity:.35;scale:.7}to{opacity:1;scale:1.15}}
+.game-card{transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.game-card:hover{transform:translateY(-7px) rotateX(3deg) rotateY(-2deg);box-shadow:0 18px 35px #07071399;border-color:#9580e8}
+.game-card .game-icon{box-shadow:0 8px 18px #0004;transition:transform .25s ease}
+.game-card:hover .game-icon{transform:translateY(-4px) rotate(-8deg) scale(1.08)}
+@media(max-width:720px){.game-world{height:245px;margin:10px -3px 15px}.world-island{width:88%;transform:translateX(-50%) scale(.88) rotateX(13deg)}.world-crystal{font-size:48px}.world-character{font-size:45px}}
+@media(prefers-reduced-motion:reduce){.world-cloud,.world-star,.world-crystal,.world-character,.world-coin{animation:none!important}.game-card,.game-card:hover{transition:none;transform:none}}
