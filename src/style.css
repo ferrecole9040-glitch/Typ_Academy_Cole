@@ -44,3 +44,27 @@
   .streak-card { align-items: flex-start; flex-wrap: wrap; }
   .freeze-pill { margin-left: 48px; }
 }
+
+/* Modern game arena refresh */
+.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.games-intro{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 20px}
+.games-intro span{padding:8px 12px;border:1px solid #39334f;background:#171629;border-radius:20px;color:#b9aed8;font-size:9px;font-weight:800;letter-spacing:1px}
+.game-card{min-height:235px;padding:22px;background:linear-gradient(145deg,#19182b,#11111e);overflow:hidden}
+.game-card:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-55px;bottom:-65px;background:#9873ff12;transition:.2s}
+.game-card:hover:after{transform:scale(1.5);background:#9873ff20}
+.game-icon{font-size:23px}
+.game-icon.teal{background:#45d7c425;color:#5ee3d2}
+.game-icon.orange{background:#ffad5725;color:#ffbd75}
+.game-icon.pink{background:#ff6ba625;color:#ff91bd}
+.game-stage-modern{max-width:920px;box-shadow:0 20px 70px #0004}
+.arcade-visual{padding:28px 0 12px;display:grid;justify-items:center;gap:10px}
+.arcade-symbol{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#8d68f544,#4c9dff22);border:1px solid #8e78c966;font-size:34px;box-shadow:0 0 45px #8d68f522}
+.arcade-visual small{font-size:9px;letter-spacing:1.6px;color:#aaa1c2}
+.mode-precision .arcade-symbol{background:#48d7c522;border-color:#48d7c966}
+.mode-combo .arcade-symbol{background:#ff8a5722;border-color:#ff8a5766}
+.mode-sentence .arcade-symbol{background:#568fff22;border-color:#568fff66}
+.target-word{max-width:100%;overflow-wrap:anywhere;font-size:clamp(23px,4vw,36px);line-height:1.35;padding:0 10px}
+.game-form{max-width:560px}
+.game-result-detail{color:#aaa5bc;font-size:11px}
+@media(max-width:1050px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.game-grid{grid-template-columns:1fr}.game-card{min-height:190px}.games-intro{gap:6px}.games-intro span{font-size:8px;padding:7px 9px}.game-stage-modern{padding:15px}.target-word{font-size:25px}}
