@@ -42,3 +42,47 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+
+-- Registreer elke gebruiker maximaal één keer zodra die een typeles start.
+create table if not exists public.lesson_participants (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  first_lesson_started_at timestamptz not null default now()
+);
+alter table public.lesson_participants enable row level security;
+-- Geen directe lees- of schrijfrechten voor bezoekers. Alleen onderstaande RPC-functies.
+
+create or replace function public.record_lesson_participant()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Je moet ingelogd zijn om een typeles te starten.';
+  end if;
+  insert into public.lesson_participants (user_id)
+  values (auth.uid())
+  on conflict (user_id) do nothing;
+end;
+$$;
+
+create or replace function public.get_lesson_participant_count()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'ferrecole9040@gmail.com' then
+    raise exception 'Geen toegang tot het beheerdersoverzicht.';
+  end if;
+  return (select count(*)::integer from public.lesson_participants);
+end;
+$$;
+
+revoke all on function public.record_lesson_participant() from public, anon;
+grant execute on function public.record_lesson_participant() to authenticated;
+revoke all on function public.get_lesson_participant_count() from public, anon;
+grant execute on function public.get_lesson_participant_count() to authenticated;
