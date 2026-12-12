@@ -1,4 +1,4 @@
-name: Deploy Typ Academy Cole
+name: Deploy Type_Academy_Cole
 
 on:
   push:
