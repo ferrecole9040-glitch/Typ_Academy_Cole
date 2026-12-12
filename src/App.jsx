@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import extraLessons from "./extraLessons.js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
-const lessons = [
+const starterLessons = [
   { id: 1, chapter: "Hoofdstuk 1 · De basis", title: "De basisrij", level: "Beginner", text: "fff jjj fff jjj fj fj jf jf", explain: "Plaats je linker wijsvinger op F en je rechter wijsvinger op J. Voel de kleine streepjes op beide toetsen. Laat je vingers na elke aanslag terugkeren naar de basisrij." },
   { id: 2, chapter: "Hoofdstuk 1 · De basis", title: "Alle vingers op de basisrij", level: "Beginner", text: "asdf jkl; asdf jkl; alsk dalk fall", explain: "Plaats je vingers op A S D F en J K L ;. Je duimen rusten boven de spatiebalk. Houd je polsen ontspannen." },
   { id: 3, chapter: "Hoofdstuk 1 · De basis", title: "Korte woorden", level: "Beginner", text: "als dak jas kaas fall sla", explain: "Typ korte woorden zonder naar je toetsenbord te kijken. Kijk naar het scherm en gebruik de juiste vingers." },
