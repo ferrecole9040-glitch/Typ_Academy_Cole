@@ -86,3 +86,84 @@ revoke all on function public.record_lesson_participant() from public, anon;
 grant execute on function public.record_lesson_participant() to authenticated;
 revoke all on function public.get_lesson_participant_count() from public, anon;
 grant execute on function public.get_lesson_participant_count() to authenticated;
+
+
+-- Dagelijkse typestreaks en streakbevriezers.
+create table if not exists public.typing_streaks (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  streak_count integer not null default 0 check (streak_count >= 0),
+  last_lesson_date date,
+  freeze_count integer not null default 0 check (freeze_count >= 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.typing_streaks enable row level security;
+drop policy if exists "Users read own typing streak" on public.typing_streaks;
+create policy "Users read own typing streak" on public.typing_streaks
+  for select using (auth.uid() = user_id);
+
+create or replace function public.record_typing_lesson()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_today date := (now() at time zone 'Europe/Brussels')::date;
+  v_streak integer;
+  v_last date;
+  v_freezes integer;
+  v_used boolean := false;
+  v_earned boolean := false;
+begin
+  if v_user_id is null then
+    raise exception 'Je moet ingelogd zijn om een typeles te starten.';
+  end if;
+
+  insert into public.typing_streaks (user_id)
+  values (v_user_id)
+  on conflict (user_id) do nothing;
+
+  select streak_count, last_lesson_date, freeze_count
+    into v_streak, v_last, v_freezes
+    from public.typing_streaks
+    where user_id = v_user_id
+    for update;
+
+  if v_last is null then
+    v_streak := 1;
+  elsif v_last = v_today then
+    null; -- Meer lessen op dezelfde dag leveren geen extra streakdag op.
+  elsif v_last = v_today - 1 then
+    v_streak := v_streak + 1;
+  elsif v_last = v_today - 2 and v_freezes > 0 then
+    v_streak := v_streak + 1;
+    v_freezes := v_freezes - 1;
+    v_used := true;
+  else
+    v_streak := 1;
+  end if;
+
+  if v_last is distinct from v_today and v_streak > 0 and mod(v_streak, 3) = 0 then
+    v_freezes := v_freezes + 1;
+    v_earned := true;
+  end if;
+
+  update public.typing_streaks
+    set streak_count = v_streak,
+        last_lesson_date = v_today,
+        freeze_count = v_freezes,
+        updated_at = now()
+    where user_id = v_user_id;
+
+  return jsonb_build_object(
+    'streak_count', v_streak,
+    'freeze_count', v_freezes,
+    'freeze_used', v_used,
+    'freeze_earned', v_earned
+  );
+end;
+$$;
+
+revoke all on function public.record_typing_lesson() from public, anon;
+grant execute on function public.record_typing_lesson() to authenticated;
