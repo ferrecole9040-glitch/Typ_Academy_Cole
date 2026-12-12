@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ferrecole9040-glitch.github.io/Typ_Academy_Cole/sitemap.xml
