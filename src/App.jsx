@@ -381,7 +381,7 @@ export default function App() {
 
   const nav = [
     ["dashboard","⌂",t("dashboard")],["lessons","▤",t("lessons")],["fingers","⌨",t("fingers")],
-    ["games","♜",t("games")],["progress","◷",t("progress")],["account","⚙",t("account")],
+    ["games","Aa",t("games")],["progress","◷",t("progress")],["account","⚙",t("account")],
     ...(user?.email?.toLowerCase() === "ferrecole9040@gmail.com" ? [["admin","◆","Beheer"]] : [])
   ];
   const activeKeys = keyboardMaps[keyboardLayout] || keyboardMaps["AZERTY (Belgisch)"];
