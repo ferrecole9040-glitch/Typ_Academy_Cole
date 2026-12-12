@@ -105,3 +105,22 @@
 .game-card:hover .game-icon{transform:translateY(-4px) rotate(-8deg) scale(1.08)}
 @media(max-width:720px){.game-world{height:245px;margin:10px -3px 15px}.world-island{width:88%;transform:translateX(-50%) scale(.88) rotateX(13deg)}.world-crystal{font-size:48px}.world-character{font-size:45px}}
 @media(prefers-reduced-motion:reduce){.world-cloud,.world-star,.world-crystal,.world-character,.world-coin{animation:none!important}.game-card,.game-card:hover{transition:none;transform:none}}
+
+
+/* Echt speelbare minigame: Crystal Catcher */
+.crystal-game{margin:18px 0;padding:16px;border:1px solid #5b5794;border-radius:20px;background:linear-gradient(180deg,#161a39,#24234d);box-shadow:0 16px 38px #05051288}
+.crystal-game-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f4eaff;font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:12px}
+.crystal-lanes{height:310px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#6777b8,#24284f 65%,#171a35);border:1px solid #8794da55}
+.crystal-lane{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,#ffffff0a,#7ed9f014);border:1px solid #ffffff20}
+.crystal-lane:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 34px,#ffffff0b 35px 36px);pointer-events:none}
+.falling-item{position:absolute;left:50%;transform:translateX(-50%);font-size:30px;z-index:2;filter:drop-shadow(0 5px 5px #09091c);transition:top .17s linear}
+.falling-item.gem{animation:gem-glow .8s ease-in-out infinite alternate}.falling-item.rock{font-size:28px}
+.fox-player{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:62px;height:58px;border:2px solid transparent;border-radius:16px;background:#ffffff0b;font-size:37px;z-index:3;cursor:pointer}
+.fox-player.selected{background:#ffcf6a24;border-color:#ffd477;box-shadow:0 0 22px #ffc85a88;animation:fox-hop .55s ease-in-out infinite alternate}
+.crystal-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0 8px;flex-wrap:wrap}
+.crystal-controls button{border:1px solid #7773c8;border-radius:11px;padding:10px 16px;color:#fff;background:#49428e;font-weight:800;cursor:pointer}
+.crystal-controls span{font-size:12px;color:#c8c8ed}
+.crystal-instructions{text-align:center;color:#d9d8f4;font-size:13px;margin:10px 0 0}
+@keyframes gem-glow{from{filter:drop-shadow(0 0 3px #8df8ff)}to{filter:drop-shadow(0 0 13px #8df8ff)}}
+@keyframes fox-hop{from{translate:0 0}to{translate:0 -5px}}
+@media(max-width:600px){.crystal-lanes{height:270px;gap:5px;padding:7px}.crystal-game{padding:10px}.crystal-controls{gap:7px}.crystal-controls button{padding:9px 11px}}
