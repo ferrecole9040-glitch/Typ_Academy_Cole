@@ -182,7 +182,7 @@ export default function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark">T<span>.</span></div><div><strong>Typ Academy</strong><small>COLE EDITION</small></div></div>
+      <div className="brand"><div className="brand-mark">C<span>.</span></div><div className="brand-wordmark"><strong>COLE FERRE</strong><small>TYP ACADEMY</small></div></div>
       <div className="nav-label">MENU</div>
       <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => setPage(id)}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="mini-avatar">{(profile?.display_name || user?.email || "T").slice(0,1).toUpperCase()}</div><div className="user-mini"><strong>{profile?.display_name || user?.email?.split("@")[0] || "Gastgebruiker"}</strong><small>{user ? "Online account" : "Oefenmodus"}</small></div><button className="icon-btn" title="Account" onClick={() => setPage("account")}>⚙</button></div>
