@@ -221,3 +221,28 @@
 .setup-note{background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.22)}
 @media(max-width:760px){.text-library-hero{padding:24px}.text-hero-art{flex-basis:112px;width:112px;height:112px}.text-hero-art span{font-size:35px}.text-library-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.text-library-grid{grid-template-columns:1fr}.text-live-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.text-live-stats>div:last-child{grid-column:span 2}}
 @media(max-width:430px){.text-hero-art{display:none}.text-practice-header{align-items:flex-start}.text-reference{padding:17px}.text-practice-panel{padding:16px}}
+
+
+/* Persoonlijke AI-coach Ferre */
+.coach-panel{max-width:900px;margin:18px auto;padding:clamp(18px,3vw,30px);border-radius:22px}
+.coach-welcome{display:flex;align-items:center;gap:17px;padding-bottom:22px;border-bottom:1px solid var(--border,#e5e7eb)}
+.coach-avatar{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,#6366f1,#22c1a6);color:#fff;font-size:30px;font-weight:950;box-shadow:0 10px 24px #6366f133}
+.coach-welcome h2{margin:5px 0;font-size:clamp(22px,3vw,28px)}
+.coach-welcome p{margin:0;color:var(--muted,#64748b);font-size:14px}
+.coach-suggestions{display:flex;gap:9px;flex-wrap:wrap;padding:18px 0}
+.coach-suggestions button{padding:9px 13px;border:1px solid var(--border,#dbe1ec);border-radius:999px;background:var(--surface,#fff);color:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.coach-suggestions button:hover{border-color:#818cf8;background:rgba(99,102,241,.07)}
+.coach-chat{display:flex;flex-direction:column;gap:12px;min-height:230px;max-height:460px;overflow:auto;padding:17px;border:1px solid var(--border,#e5e7eb);border-radius:17px;background:var(--surface-soft,#f8fafc)}
+.coach-bubble{max-width:min(86%,650px);padding:12px 15px;border-radius:15px;line-height:1.65;overflow-wrap:anywhere}
+.coach-bubble b{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.04em}
+.coach-bubble p{margin:0;font-size:14px;white-space:pre-wrap}
+.coach-bubble.assistant{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-bottom-left-radius:5px}
+.coach-bubble.user{align-self:flex-end;background:#e9eaff;color:#25285b;border-bottom-right-radius:5px}
+.coach-compose{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+.coach-compose textarea{flex:1;min-width:0;min-height:58px;max-height:150px;resize:vertical;padding:13px;border:1px solid var(--border,#cbd5e1);border-radius:13px;background:var(--surface,#fff);color:inherit;font:inherit;line-height:1.5}
+.coach-compose textarea:focus{outline:0;border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.coach-compose button{min-height:48px;white-space:nowrap}
+.coach-compose button:disabled{opacity:.55;cursor:not-allowed}
+.coach-footnote{margin:10px 2px 0;color:var(--muted,#64748b);font-size:11px}
+.coach-notice{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 0}
+@media(max-width:600px){.coach-panel{padding:16px}.coach-compose{flex-direction:column;align-items:stretch}.coach-compose button{width:100%}.coach-bubble{max-width:95%}.coach-notice{align-items:flex-start;flex-direction:column}.coach-welcome{align-items:flex-start}.coach-avatar{flex-basis:52px;width:52px;height:52px}}
