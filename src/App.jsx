@@ -31,6 +31,7 @@ export default function App() {
   const [page, setPage] = useState("dashboard");
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [lessonParticipantCount, setLessonParticipantCount] = useState(null);
   const [stats, setStats] = useState(emptyStats);
   const [authMode, setAuthMode] = useState("login");
   const [authEmail, setAuthEmail] = useState("");
@@ -65,6 +66,15 @@ export default function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!user || !supabase || user.email?.toLowerCase() !== "ferrecole9040@gmail.com") return;
+    let active = true;
+    supabase.rpc("get_lesson_participant_count").then(({ data, error }) => {
+      if (active && !error) setLessonParticipantCount(Number(data));
+    });
+    return () => { active = false; };
+  }, [user]);
 
   useEffect(() => {
     if (!user || !supabase) return;
@@ -128,6 +138,20 @@ export default function App() {
   }
 
   function beginLesson(item) {
+    if (!user || !supabase) {
+      setAuthMode("login");
+      setAuthMessage("Maak eerst gratis een account aan of log in om typelessen te volgen. Ook de eigenaar kan gewoon lessen volgen.");
+      setPage("account");
+      return;
+    }
+    supabase.rpc("record_lesson_participant").then(({ error }) => {
+      if (error) console.error("Lesdeelnemer registreren mislukt:", error.message);
+      if (user.email?.toLowerCase() === "ferrecole9040@gmail.com") {
+        supabase.rpc("get_lesson_participant_count").then(({ data, error: countError }) => {
+          if (!countError) setLessonParticipantCount(Number(data));
+        });
+      }
+    });
     setLesson(item); setTyped(""); setStarted(0); setFinished(false); setLastResult(null); setPage("lesson");
     setTimeout(() => inputRef.current?.focus(), 100);
   }
@@ -173,7 +197,8 @@ export default function App() {
 
   const nav = [
     ["dashboard","⌂","Dashboard"],["lessons","▤","Typelessen"],["fingers","⌨","Vingerbegeleiding"],
-    ["games","♜","Typgames"],["progress","◷","Mijn voortgang"],["account","◎","Mijn account"]
+    ["games","♜","Typgames"],["progress","◷","Mijn voortgang"],["account","◎","Mijn account"],
+    ...(user?.email?.toLowerCase() === "ferrecole9040@gmail.com" ? [["admin","◆","Beheer"]] : [])
   ];
   const fingerRows = [
     ["linkerpink","A","Q","Z"],["linkerringvinger","S","W","X"],["linkermiddelvinger","D","E","C"],["linkerwijsvinger","F G","R T","V B"],
@@ -203,6 +228,7 @@ export default function App() {
         {page === "games" && <><PageTitle eyebrow="SPELEN & LEREN" title="Typgames" desc="Train je typesnelheid met leuke uitdagingen. Klaar voor de start?"/><div className="game-grid"><GameCard icon="◉" color="purple" title="Woordenvanger" desc="Typ zoveel mogelijk woorden voordat de tijd om is." tag="45 SECONDEN" onClick={() => startGame("catcher")}/><GameCard icon="➤" color="blue" title="Autorace" desc="Typ de woorden, versnel je wagen en bereik de finish." tag="RACE NAAR 100%" onClick={() => startGame("race")}/></div></>}
         {(page === "catcher" || page === "race") && <><PageTitle eyebrow="TYPGAME · {gameType}" title={page==="catcher"?"Woordenvanger":"Autorace"} desc={page==="catcher"?"Vang de woorden door ze correct te typen. Je hebt 45 seconden.":"Typ de woorden om je racewagen naar de finish te sturen."}/><section className="game-stage"><div className="game-hud"><div><small>SCORE</small><b>{gameScore}</b></div><div><small>TIJD</small><b>{gameTime}s</b></div><div><small>GOED GETYPT</small><b>{gameWords}</b></div><div><small>FOUTEN</small><b>{gameErrors}</b></div></div>{page==="race"?<div className="race-track"><div className="race-road"><span className="race-car" style={{left:raceProgress+"%"}}>🏎️</span><span className="finish">🏁</span></div><div className="race-progress"><div style={{width:raceProgress+"%"}}></div></div><small>FINISHVOORTGANG · {raceProgress}%</small></div>:<div className="catcher-art"><div className="word-orb">✦</div><small>VANG HET VOLGENDE WOORD</small></div>}{gameRunning?<><div className="target-word">{gameWord}</div><form className="game-form" onSubmit={submitGameWord}><input id="game-input" value={gameInput} onChange={e=>setGameInput(e.target.value)} onKeyDown={e=>{if(e.key==="Backspace"||e.key==="Delete")e.preventDefault();}} placeholder="Typ het woord..." autoComplete="off" spellCheck="false"/><button className="primary-btn">Typ ↵</button></form><p className="typing-hint">Backspace en Delete zijn uitgeschakeld tijdens het spel.</p></>:<div className="game-over"><h2>{gameTime===0?"Tijd is om!":"Uitstekend gespeeld!"}</h2><p>Je typte {gameWords} woorden en behaalde {gameScore} punten.</p><button className="primary-btn" onClick={()=>startGame(page==="catcher"?"catcher":"race")}>Opnieuw spelen ↻</button><button className="outline-btn" onClick={()=>{finishGame();setPage("games");}}>Resultaat bewaren</button></div>}</section></>}
         {page === "progress" && <><PageTitle eyebrow="JOUW RESULTATEN" title="Mijn voortgang" desc="Bekijk hoe je groeit met iedere les en ieder spel."/><div className="stats-grid"><Stat icon="▤" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length}/><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"}/><Stat icon="◎" label="Oefenpogingen" value={stats.attempts}/><Stat icon="✳" label="Gemaakte fouten" value={stats.errors}/></div><section className="panel progress-detail"><div className="panel-title"><div><h3>Opleiding</h3><p>Je huidige level is Level {level}.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} lessen voltooid</span><span>{lessons.length-stats.completed.length} te gaan</span></div></section><div className="stats-grid extra-stats"><Stat label="Typgame-sessies" value={stats.games}/><Stat label="Woorden in games" value={stats.words}/><Stat label="Beste nauwkeurigheid" value={stats.bestAccuracy+"%"}/><Stat label="Huidig level" value={level}/></div></>}
+        {page === "admin" && user?.email?.toLowerCase() === "ferrecole9040@gmail.com" && <><PageTitle eyebrow="ALLEEN VOOR DE EIGENAAR" title="Beheerdersoverzicht" desc="Aantal unieke accounts dat minstens één typeles heeft gestart."/><section className="panel admin-panel"><div className="eyebrow">UNIEKE LESVOLGERS</div><strong className="admin-count">{lessonParticipantCount === null ? "—" : lessonParticipantCount}</strong><p>Iedere geregistreerde gebruiker telt één keer, ook als die persoon meerdere lessen volgt. Jij telt zelf ook mee wanneer je een les start.</p><button className="outline-btn" onClick={() => supabase.rpc("get_lesson_participant_count").then(({data,error}) => {if(!error)setLessonParticipantCount(Number(data));})}>Teller vernieuwen ↻</button></section></>}
         {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title="Mijn account" desc="Beheer je account en je persoonlijke typvoortgang."/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn">{authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">Supabase is nog niet gekoppeld. De typlessen en games werken wel. Voeg de omgevingsvariabelen toe om online accounts en synchronisatie te activeren.</p>}</>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
       </div>
     </main>
