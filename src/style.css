@@ -412,3 +412,23 @@
 .posture-emoji{font-size:25px}
 .posture-grid div{padding:12px;border:1px solid #302c45;border-radius:10px;background:#19182a}
 @media(max-width:720px){.finger-intro{align-items:flex-start;padding:15px}.finger-intro-icon{width:43px;height:43px;flex-basis:43px;font-size:22px}.finger-key{height:34px;font-size:9px;padding:0 2px}.finger-key-row{gap:3px}.finger-key-row.indent{padding-left:9px}.finger-key-row.indent-more{padding-left:16px}.finger-color-item{grid-template-columns:12px minmax(90px,1fr) auto;gap:7px}.finger-color-keys{font-size:9px;max-width:88px}}
+
+
+/* Vingerbegeleiding als snelle herhaalhulp in iedere typeles */
+.lesson-finger-reference{margin:18px 0;padding:20px;border:1px solid #514079;background:linear-gradient(135deg,#19172b,#131322)}
+.lesson-finger-reference-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lesson-finger-reference-head h2{font:600 17px 'Space Grotesk';margin:5px 0}
+.lesson-finger-reference-head p{font-size:11px;color:#aaa5bd;margin:0;line-height:1.6}
+.lesson-finger-reference-content{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(190px,.8fr);gap:18px;align-items:center;margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+.lesson-finger-mini-keyboard{min-width:0;padding:12px 8px;background:#0e0e1a;border:1px solid #302b45;border-radius:12px}
+.lesson-finger-mini-keyboard .finger-key{width:clamp(23px,3vw,34px);height:34px;font-size:10px}
+.lesson-finger-mini-keyboard .finger-keyboard-row-wrap{margin-bottom:5px}
+.lesson-finger-mini-keyboard .finger-row-label{display:block;text-align:center;margin:0 0 5px;color:#8f8aa6;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.lesson-finger-mini-keyboard .finger-thumb-guide{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:8px;color:#f5a64a;font-size:10px}
+.lesson-finger-mini-keyboard .finger-thumb-guide small{color:#aaa5bd}
+.lesson-finger-mini-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lesson-finger-mini-legend>span{display:flex;align-items:center;gap:8px;color:#d4d0e1;font-size:10px}
+.lesson-finger-mini-legend .finger-color-swatch{flex:0 0 11px;width:11px;height:11px;border-radius:4px}
+.lesson-finger-mini-legend .finger-thumb-swatch{background:#f59e0b}
+.lesson-finger-reminder{grid-column:1/-1;margin:0;color:#b9b3ca;font-size:10px;line-height:1.6}
+@media(max-width:720px){.lesson-finger-reference{padding:15px}.lesson-finger-reference-head{align-items:flex-start;flex-direction:column}.lesson-finger-reference-content{grid-template-columns:1fr}.lesson-finger-mini-keyboard .finger-key{width:clamp(21px,7vw,29px);height:30px;font-size:8px}.lesson-finger-mini-legend{grid-template-columns:1fr 1fr}}
