@@ -29,16 +29,22 @@ const lessons = [...starterLessons, ...extraLessons];
 
 function buildLessonExercises(item) {
   const clean=(item.text||"").replace(/\\s+/g," ").trim();
-  const words=clean.match(/[\\p{L}\\p{N}]+/gu)||["typen","oefenen","leren"];
-  const unique=[...new Set(words.map(word=>word.toLowerCase()))];
-  const title=item.title.replace(/ · Deel \\d+$/,"");
-  const theory=item.explain||"Oefen rustig en nauwkeurig. Gebruik de juiste vingers en kijk naar het scherm.";
+  const tokens=clean.match(/[\\p{L}\\p{N}]+(?:['’][\\p{L}]+)?/gu)||["typen","oefenen","leren"];
+  const unique=[...new Set(tokens.map(word=>word.toLowerCase()))];
+  const sentences=clean.split(/(?<=[.!?])\\s+/).filter(Boolean);
+  const firstWords=tokens.slice(0,Math.min(5,tokens.length));
+  const wordDrill=[...unique.slice(0,12),...unique.slice(0,Math.min(6,unique.length))].join(" ");
+  const sentenceDrill=sentences.length>1
+    ? [...sentences.slice(0,Math.min(3,sentences.length)),...sentences.slice(0,Math.min(2,sentences.length))].join(" ")
+    : (clean+" "+clean).trim();
+  const challenge=sentences.length>1 ? [...sentences].reverse().join(" ") : [...tokens].reverse().join(" ");
+  const repeatPattern=(firstWords.length?firstWords:["typ","rustig"]).join(" · ");
   return [
-    {title:"Letters en patronen",kind:"Techniek",text:(unique.slice(0,5).join(" ")+" ").repeat(3).trim()},
-    {title:"Woorden trainen",kind:"Woordherkenning",text:[...unique.slice(0,12),...unique.slice(0,8)].join(" ")},
-    {title:"Korte zinnen",kind:"Zinsbouw",text:`Ik oefen ${title.toLowerCase()}. ${theory} Ik typ rustig en nauwkeurig.`},
-    {title:"Volledige oefentekst",kind:"Toepassing",text:clean},
-    {title:"Einduitdaging",kind:"Uitdaging",text:`${clean} ${theory} Blijf geconcentreerd, gebruik de juiste vingers en controleer iedere aanslag.`}
+    {title:"Letters en patronen",kind:"Techniek",instruction:"Begin rustig. Herhaal het patroon en let op de juiste vinger bij elke toets.",focus:"Vingercontrole en een gelijkmatig ritme",text:Array(3).fill(repeatPattern).join("   ")},
+    {title:"Woorden trainen",kind:"Woordherkenning",instruction:"Typ elk woord duidelijk en laat een kleine, vaste ruimte tussen de woorden.",focus:"Vlot woordherkenning zonder naar je handen te kijken",text:wordDrill},
+    {title:"Zinnen en ritme",kind:"Ritme",instruction:"Typ de zinnen in een gelijkmatig tempo. Let op hoofdletters, spaties en leestekens.",focus:"Vloeiende zinnen en leestekens",text:sentenceDrill},
+    {title:"Volledige oefentekst",kind:"Toepassing",instruction:"Pas de techniek toe op de volledige tekst. Geef nauwkeurigheid voorrang op snelheid.",focus:"De techniek toepassen in context",text:clean},
+    {title:"Einduitdaging",kind:"Uitdaging",instruction:"Laat zien wat je hebt geleerd. Houd je ritme vast en probeer zo weinig mogelijk fouten te maken.",focus:"Zelfstandig en nauwkeurig typen",text:challenge}
   ];
 }
 
@@ -601,7 +607,7 @@ export default function App() {
             <p>Lees de theorie hierboven aandachtig. Wanneer je klaar bent, klik je op de knop hieronder. Daarna wordt oefening 1 vrijgespeeld.</p>
             <button className="primary-btn lesson-next-button" onClick={continueToLessonExercises}>Ik heb de theorie gelezen – doorgaan →</button>
           </section> : <section className="lesson-exercise-card">
-            <div className="lesson-exercise-card-head"><div><span className="eyebrow">OEFENING {lessonExerciseIndex+1} VAN 5 · {currentExercise.kind.toUpperCase()}</span><h2>{currentExercise.title}</h2><p>{finished?"Goed gedaan! Deze oefening is afgerond.": "Typ de volledige tekst hieronder om deze oefening af te ronden."}</p></div><span className={finished?"lesson-state complete":"lesson-state"}>{finished?"✓ Afgerond":"● Actief"}</span></div>
+            <div className="lesson-exercise-card-head"><div><span className="eyebrow">OEFENING {lessonExerciseIndex+1} VAN 5 · {currentExercise.kind.toUpperCase()}</span><h2>{currentExercise.title}</h2><p>{finished?"Goed gedaan! Deze oefening is afgerond.":currentExercise.instruction}</p><small className="lesson-focus-line">Trainingsfocus: {currentExercise.focus}</small></div><span className={finished?"lesson-state complete":"lesson-state"}>{finished?"✓ Afgerond":"● Actief"}</span></div>
             <div className="lesson-exercise-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} van {currentExercise.text.length} tekens</span></div>
             <div className="lesson-character-progress"><div style={{width:(typed.length/currentExercise.text.length*100)+"%"}}/></div>
             <div className="typing-text lesson-typing-text">{[...currentExercise.text].map((c,i)=><span key={i} className={i<typed.length?(typed[i]===c?"correct-char":"wrong-char"):(i===typed.length?"current-char":"")}>{c}</span>)}</div>
