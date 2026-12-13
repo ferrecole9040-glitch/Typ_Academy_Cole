@@ -83,6 +83,8 @@ export default function App() {
   const [keyboardLayout, setKeyboardLayout] = useState("AZERTY (Belgisch)");
   const [language, setLanguage] = useState("nl");
   const [settingsMessage, setSettingsMessage] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
   const t = (key) => uiText[language]?.[key] || uiText.nl[key] || key;
   const [lesson, setLesson] = useState(lessons[0]);
   const [typed, setTyped] = useState("");
@@ -122,7 +124,19 @@ export default function App() {
       return;
     }
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user || null);
+      if (event === "SIGNED_IN" && session?.user) {
+        const pendingEmail = localStorage.getItem("tac-tour-pending-email");
+        const completed = localStorage.getItem("tac-tour-completed-" + session.user.id);
+        if (pendingEmail && pendingEmail === session.user.email?.toLowerCase() && !completed) {
+          localStorage.removeItem("tac-tour-pending-email");
+          setTourStep(0);
+          setTourOpen(true);
+          setPage("dashboard");
+        }
+      }
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -249,6 +263,7 @@ export default function App() {
     setAuthLoading(true);
     try {
       const email = authEmail.trim().toLowerCase();
+      if (authMode === "register") localStorage.setItem("tac-tour-pending-email", email);
       const result = authMode === "register"
         ? await supabase.auth.signUp({
             email,
@@ -282,8 +297,13 @@ export default function App() {
         if (result.data.session) {
           setPage("dashboard");
           setAuthMessage("Je account is aangemaakt en je bent ingelogd. Veel typeplezier!");
+          if (!localStorage.getItem("tac-tour-completed-" + result.data.session.user.id)) {
+            localStorage.removeItem("tac-tour-pending-email");
+            setTourStep(0);
+            setTourOpen(true);
+          }
         } else {
-          setAuthMessage("Je account is aangemaakt. Controleer je e-mail en bevestig je adres voordat je inlogt.");
+          setAuthMessage("Je account is aangemaakt. Controleer je e-mail en bevestig je adres voordat je inlogt. Na het inloggen start je rondleiding automatisch.");
         }
       } else {
         const updated = await supabase.auth.updateUser({ data: { keyboard_layout: keyboardLayout, preferred_language: language } });
@@ -295,6 +315,27 @@ export default function App() {
     } finally {
       setAuthLoading(false);
     }
+  }
+
+  const tourSteps = [
+    { title: "Welkom bij Type Academy Cole!", text: "Leuk dat je erbij bent! We laten je in een paar korte stappen zien waar je alles vindt. Je kunt de rondleiding op elk moment overslaan.", page: "dashboard", label: "Welkom" },
+    { title: "Jouw dashboard", text: "Hier vind je je persoonlijke overzicht: voltooide lessen, je beste typesnelheid, oefenpogingen en je dagelijkse streak. Dit is je startpunt wanneer je de website opent.", page: "dashboard", label: "Dashboard" },
+    { title: "Typelessen", text: "Bij Typelessen vind je de lessen, van de basis tot uitdagendere oefeningen. Kies een les en oefen op je eigen tempo. Je resultaten helpen je vooruitgang bij te houden.", page: "lessons", label: "Typelessen" },
+    { title: "Typteksten", text: "Bij Typteksten oefen je met langere teksten en verschillende oefeningen. Zo train je je ritme, nauwkeurigheid en typesnelheid.", page: "games", label: "Typteksten" },
+    { title: "Type Academy Pro", text: "Hier vind je XP, levels, badges, dagelijkse uitdagingen, foutenanalyse, persoonlijke records en je certificaatdoelen. Je hoeft hiervoor niets extra te betalen.", page: "pro", label: "Type Academy Pro" },
+    { title: "Mijn voortgang", text: "Bekijk hier je resultaten en ontdek hoeveel je al hebt geleerd. Je kunt je toetsenbordindeling en taal later aanpassen via Instellingen.", page: "progress", label: "Mijn voortgang" },
+    { title: "Je bent klaar om te starten!", text: "Dat was de rondleiding. Je kunt alles later terugvinden via het menu. Veel plezier en succes bij Type Academy Cole!", page: "dashboard", label: "Klaar" }
+  ];
+  function closeTour() {
+    if (user?.id) localStorage.setItem("tac-tour-completed-" + user.id, "1");
+    setTourOpen(false);
+    setTourStep(0);
+    setPage("dashboard");
+  }
+  function changeTourStep(next) {
+    const safeStep = Math.max(0, Math.min(tourSteps.length - 1, next));
+    setTourStep(safeStep);
+    setPage(tourSteps[safeStep].page);
   }
 
   async function savePreferences() {
@@ -507,6 +548,20 @@ export default function App() {
         {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn auth-submit" disabled={authLoading||!supabase}>{authLoading?"Even geduld...":authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">{supabaseConfigError} {supabaseUrl&&!validSupabaseUrl?"Ga in Supabase naar Project Settings → API en kopieer de Project URL.": "Controleer in GitHub bij Settings → Secrets and variables → Actions of VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY juist zijn ingevuld."}</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><p className="settings-note">Je kunt deze keuzes later altijd opnieuw aanpassen. De vingerbegeleiding gebruikt de gekozen toetsenbordindeling.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
       </div>
     </main>
+    {tourOpen && user && <div className="tour-backdrop" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <section className="tour-card">
+        <div className="tour-topline"><span>TYPE ACADEMY COLE · WELKOMST</span><button type="button" onClick={closeTour} aria-label="Rondleiding sluiten">×</button></div>
+        <div className="tour-progress-dots" aria-label={`Stap ${tourStep + 1} van ${tourSteps.length}`}>{tourSteps.map((step,index)=><span key={step.label} className={index<=tourStep?"done":""}/>)}</div>
+        <div className="tour-step-label">STAP {tourStep+1} VAN {tourSteps.length} · {tourSteps[tourStep].label.toUpperCase()}</div>
+        <div className="tour-illustration">{["✦","⌂","▤","Aa","✧","◷","⌨"][tourStep]}</div>
+        <h2 id="tour-title">{tourSteps[tourStep].title}</h2>
+        <p>{tourSteps[tourStep].text}</p>
+        <div className="tour-actions">
+          <button type="button" className="tour-skip" onClick={closeTour}>Rondleiding overslaan</button>
+          <div className="tour-nav">{tourStep>0&&<button type="button" className="tour-prev" onClick={()=>changeTourStep(tourStep-1)}>Vorige</button>}<button type="button" className="tour-next" onClick={()=>tourStep===tourSteps.length-1?closeTour():changeTourStep(tourStep+1)}>{tourStep===tourSteps.length-1?"Start met typen!":"Volgende →"}</button></div>
+        </div>
+      </section>
+    </div>}
   </div>;
 }
 
