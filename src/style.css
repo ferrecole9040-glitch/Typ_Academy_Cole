@@ -739,3 +739,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .lesson-exercise-card-head>div{min-width:0}
 .lesson-exercise-card-head p{line-height:1.65}
 @media(max-width:600px){.lesson-focus-line{font-size:9px}.lesson-exercise-card-head{align-items:flex-start;gap:8px}}
+
+/* Individuele leerdoelen en aandachtspunten per les */
+.lesson-individual-goal,.lesson-common-mistake{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:13px 15px;border-radius:12px;line-height:1.55}
+.lesson-individual-goal{background:#edf3ed;border:1px solid #d5e4d7;color:#234c38}
+.lesson-common-mistake{background:#f7f1e7;border:1px solid #eadfc8;color:#70572e}
+.lesson-individual-goal strong,.lesson-common-mistake strong{font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.lesson-individual-goal span,.lesson-common-mistake span{font-size:13px}
