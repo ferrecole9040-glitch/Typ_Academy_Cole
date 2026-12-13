@@ -32,7 +32,7 @@ export default function AcademyPro({ stats, lessons, user, onStartLesson }) {
   const unlocked=awards.filter(a=>a.test(stats));
   const nextAward=awards.find(a=>!a.test(stats));
   const errorRows=Object.entries(records.errors).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const dailyProgress=(id)=>id==="lesson"?Math.min(goals[0].target,records.daily.lessons):id==="practice"?Math.min(goals[1].target,records.daily.attempts):Math.min(90,stats.bestAccuracy);
+  const dailyProgress=(id)=>id==="lesson"?Math.min(goals[0].target,records.daily.lessons):id==="practice"?Math.min(goals[1].target,records.daily.attempts):Math.min(90,records.daily.accuracy||0);
   const certificateReady=stats.completed.length>=20 && stats.bestWpm>=30 && stats.bestAccuracy>=90;
   function saveRecord(){
     const item={date:new Date().toLocaleDateString("nl-BE"),wpm:stats.bestWpm,accuracy:stats.bestAccuracy,lessons:stats.completed.length};
