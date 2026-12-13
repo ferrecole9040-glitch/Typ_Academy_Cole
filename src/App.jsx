@@ -107,6 +107,7 @@ export default function App() {
   const [typed, setTyped] = useState("");
   const [lessonExerciseIndex, setLessonExerciseIndex] = useState(0);
   const [lessonTheoryRead, setLessonTheoryRead] = useState(false);
+  const [lessonFingerGuideOpen, setLessonFingerGuideOpen] = useState(false);
   const [started, setStarted] = useState(0);
   const [finished, setFinished] = useState(false);
   const [lastResult, setLastResult] = useState(null);
@@ -567,6 +568,23 @@ export default function App() {
             <div className="lesson-section-label"><span>01</span><div><span className="eyebrow">EERST BEGRIJPEN</span><h2>Theorie van deze les</h2></div></div>
             <p>{lesson.explain}</p>
             <div className="lesson-theory-tip"><strong>Onthoud</strong><span>Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst.</span></div>
+          </section>
+          <section className="lesson-finger-reference panel">
+            <div className="lesson-finger-reference-head">
+              <div><span className="eyebrow">SNEL EVEN HERHALEN</span><h2>Vingerbegeleiding</h2><p>Weet je niet meer welke vinger je moet gebruiken? Bekijk hier opnieuw de kleurengids.</p></div>
+              <button type="button" className="outline-btn" aria-expanded={lessonFingerGuideOpen} onClick={()=>setLessonFingerGuideOpen(open=>!open)}>{lessonFingerGuideOpen?"Verbergen":"Vingerbegeleiding tonen"} {lessonFingerGuideOpen?"↑":"↓"}</button>
+            </div>
+            {lessonFingerGuideOpen&&<div className="lesson-finger-reference-content">
+              <div className="lesson-finger-mini-keyboard">
+                {[{label:"Bovenste rij",keys:activeKeys.top},{label:"Basisrij",keys:activeKeys.home},{label:"Onderste rij",keys:activeKeys.bottom}].map((row,ri)=><div className="finger-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className={`key-row finger-key-row ${ri===1?"indent":ri===2?"indent-more":""}`}>{row.keys.map((key,i)=><div className={`key finger-key finger-${i===0?"lp":i===1?"lr":i===2?"lm":i<=4?"li":i<=6?"ri":i===7?"rm":i===8?"rr":"rp"} ${ri===1&&(i===3||i===6)?"finger-home-key":""}`} key={i}>{key.trim()}</div>)}</div></div>)}
+                <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
+              </div>
+              <div className="lesson-finger-mini-legend">
+                {[["lp","Linkerpink"],["lr","Linkerringvinger"],["lm","Linkermiddelvinger"],["li","Linkerwijsvinger"],["ri","Rechterwijsvinger"],["rm","Rechtermiddelvinger"],["rr","Rechterringvinger"],["rp","Rechterpink"]].map(([color,label])=><span key={color}><i className={`finger-color-swatch finger-${color}`}></i>{label}</span>)}
+                <span><i className="finger-color-swatch finger-thumb-swatch"></i>Duimen: spatiebalk</span>
+              </div>
+              <p className="lesson-finger-reminder">Gebruik dezelfde kleur als de toets: die kleur vertelt welke vinger je nodig hebt. Je toetsenbordindeling is {keyboardLayout}.</p>
+            </div>}
           </section>
           {!lessonTheoryRead ? <section className="lesson-theory-gate panel">
             <div className="lesson-theory-gate-icon">📖</div>
