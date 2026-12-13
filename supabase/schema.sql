@@ -30,6 +30,13 @@ drop policy if exists "Users insert own progress" on public.progress;
 create policy "Users insert own progress" on public.progress for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users update own progress" on public.progress;
 create policy "Users update own progress" on public.progress for update to authenticated using ((select auth.uid()) = user_id) to authenticated with check ((select auth.uid()) = user_id);
+-- Grant only the table operations required by signed-in users; RLS limits each row to its owner.
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.profiles to authenticated;
+grant select, insert, update on table public.progress to authenticated;
+grant select on table public.typing_streaks to authenticated;
+revoke all on table public.lesson_participants from anon, authenticated;
+
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
