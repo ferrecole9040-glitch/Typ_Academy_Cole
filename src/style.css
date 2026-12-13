@@ -272,3 +272,13 @@
 
 /* Officieel Type Academy Cole-logo in de zijbalk */
 .brand-mark-img{width:42px;height:42px;display:block;flex:0 0 42px;border-radius:13px;object-fit:cover;box-shadow:0 7px 25px #7357df55}
+
+
+/* Final responsive overrides: keep card grids usable after later desktop styling. */
+@media (min-width: 721px) and (max-width: 1050px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .game-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .game-card { min-width: 0; }
+}
