@@ -310,3 +310,7 @@
 .tour-next{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(100deg,#9873f7,#6679ef);color:#fff;font-size:11px;font-weight:800;box-shadow:0 7px 22px #7655df33}
 .tour-prev{padding:10px}
 @media(max-width:520px){.tour-card{padding:22px 19px 19px;border-radius:17px}.tour-card h2{font-size:22px}.tour-card>p{font-size:11px;min-height:78px}.tour-actions{align-items:flex-end}.tour-skip{max-width:110px;text-align:left;line-height:1.4}.tour-next{padding:11px 13px}}
+
+
+/* Rood meldingsbolletje in het hoofdmenu */
+.nav-notification-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-left:auto;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px #ef444422;}
