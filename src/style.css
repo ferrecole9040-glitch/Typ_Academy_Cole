@@ -432,3 +432,201 @@
 .lesson-finger-mini-legend .finger-thumb-swatch{background:#f59e0b}
 .lesson-finger-reminder{grid-column:1/-1;margin:0;color:#b9b3ca;font-size:10px;line-height:1.6}
 @media(max-width:720px){.lesson-finger-reference{padding:15px}.lesson-finger-reference-head{align-items:flex-start;flex-direction:column}.lesson-finger-reference-content{grid-template-columns:1fr}.lesson-finger-mini-keyboard .finger-key{width:clamp(21px,7vw,29px);height:30px;font-size:8px}.lesson-finger-mini-legend{grid-template-columns:1fr 1fr}}
+
+
+/* =========================================================
+   TYPE ACADEMY COLE — complete visual refresh
+   Palette: warm white, midnight navy and fresh turquoise
+   ========================================================= */
+:root{
+  font-family:'DM Sans',sans-serif;
+  color:#142d3b;
+  background:#f3f7f6;
+  --muted:#667b83;
+  --line:#dce7e5;
+  --panel:#ffffff;
+  --purple:#087f83;
+  --blue:#176c88;
+  --teal:#13a6a0;
+}
+html{background:#f3f7f6}
+body{background:#f3f7f6!important;color:#142d3b!important}
+button,input,textarea,select{font-family:'DM Sans',sans-serif}
+.app-shell{background:#f3f7f6;color:#142d3b}
+.sidebar{background:#102b3a!important;border-right:1px solid #244554!important;box-shadow:8px 0 30px #102b3a0c}
+.brand{padding-bottom:38px}
+.brand-mark,.mini-avatar,.account-avatar{background:linear-gradient(135deg,#20c5b7,#087b8c)!important;box-shadow:0 8px 20px #10a69a33}
+.brand-wordmark strong{color:#f5fbfa!important;letter-spacing:.5px}
+.brand-wordmark small{color:#7edbd1!important}
+.nav-label{color:#78949d!important}
+.nav-item{color:#b4c9cd!important;border-radius:12px;transition:background .2s,transform .2s}
+.nav-item:hover{background:#ffffff12;color:#fff}
+.nav-item.active{background:linear-gradient(100deg,#16a69b30,#16a69b12)!important;box-shadow:inset 3px 0 #35d0c0!important;color:#fff!important}
+.nav-item.active>span{color:#5ce0d2!important}
+.nav-item b{color:#8edbd2!important}
+.sidebar-bottom{border-color:#31515d!important}
+.user-mini strong{color:#f5fbfa}
+.user-mini small{color:#91aeb5}
+.icon-btn{color:#b6cbd0}
+.main-area{background:#f3f7f6}
+.topbar{background:#ffffffed!important;border-bottom:1px solid #dce7e5!important;backdrop-filter:blur(14px)}
+.crumb{color:#637b82!important}
+.crumb span{color:#a7b9ba!important}
+.level-pill{background:#e2f6f2!important;border:1px solid #bce8df!important;color:#087e79!important}
+.small-btn{border:1px solid #c9dbd9!important;background:#fff!important;color:#244653!important;border-radius:9px}
+.small-btn:hover,.outline-btn:hover{border-color:#14a69b!important;color:#087e79!important;background:#f0fbf9!important}
+.content{max-width:1320px;padding:38px 44px 72px}
+.eyebrow,.nav-label{letter-spacing:1.55px}
+.eyebrow{color:#0a8c88!important}
+.welcome-row h1,.page-title h1{color:#142f3e!important;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.5px}
+.welcome-row h1 span,.page-title h1 span{color:#0da99d!important}
+.muted,.page-title p,.section-heading p,.panel-title p{color:#6b8086!important;line-height:1.7}
+.date-chip{background:#e5f6f2!important;border:1px solid #bde8df!important;color:#087e79!important}
+.hero-card{border:1px solid #0e6471!important;border-radius:24px!important;background:radial-gradient(ellipse at 78% 50%,#1b8790 0,#15556a 38%,#123b50 78%)!important;box-shadow:0 18px 42px #164c5b24!important;min-height:290px}
+.hero-tag{color:#75e5d7!important}
+.hero-copy h2{color:#fff!important;font-size:clamp(30px,3.3vw,43px)!important;letter-spacing:-1.2px}
+.hero-copy h2 em{color:#64e3d4!important}
+.hero-copy p{color:#d2e8e8!important;line-height:1.8}
+.primary-btn{background:linear-gradient(105deg,#20c6b5,#0b8d9c)!important;color:#062e39!important;border-radius:11px!important;box-shadow:0 8px 22px #052f3a38!important;font-weight:800;transition:transform .18s,filter .18s}
+.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.orbit{border-color:#78e7d555!important}
+.orbit-two{border-color:#8dd9f355!important}
+.keyboard-art{filter:drop-shadow(0 10px 24px #001c2688)}
+.float-chip{background:#103b4c!important;border-color:#4b9e9c!important;color:#bce8e2!important}
+.float-chip b{color:#fff!important}
+.section-heading h2,.learning-method-heading h2{color:#163442!important;font-family:'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.text-btn{color:#087f83!important}
+.stats-grid{gap:15px}
+.stat-card,.stat-box,.panel,.lesson-card,.text-library-card,.text-practice-panel,.game-stage,.account-card,.progress-card,.pro-card{
+  background:#fff!important;border:1px solid #dce8e5!important;color:#173744!important;
+  box-shadow:0 7px 22px #173c4809!important;border-radius:17px!important;
+}
+.stat-card{padding:20px!important;transition:transform .2s,box-shadow .2s}
+.stat-card:hover,.lesson-card:hover,.text-library-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #173c4812!important}
+.stat-card strong,.stat-card b,.stat-value{color:#173744!important}
+.stat-card small,.stat-card span,.stat-note{color:#6b8086!important}
+.stat-icon{background:#e2f6f2!important;color:#087f83!important}
+.streak-card{background:linear-gradient(100deg,#e1f7f1,#edf8f7)!important;border:1px solid #c5e9e1!important;border-radius:16px!important;color:#17434b!important}
+.streak-copy strong{color:#14515a!important}
+.streak-copy span,.streak-copy small{color:#55757a!important}
+.freeze-pill{background:#fff!important;color:#087f83!important;border:1px solid #c6e8e1!important}
+.panel{padding:23px!important}
+.panel-title h3,.panel-title h2,.panel h3{color:#183846}
+.panel-title p{color:#71858a}
+.progress-track,.lesson-progress-line,.text-progress-track{background:#e7efed!important;border-radius:20px}
+.progress-track>div,.lesson-progress-line>div,.text-progress-track>div{background:linear-gradient(90deg,#20b9aa,#087e92)!important;border-radius:20px}
+.progress-caption,.lesson-progress-caption{color:#60777d!important}
+.next-lesson{background:#f2f8f6!important;border:1px solid #dcebe6!important;border-radius:13px!important}
+.lesson-icon,.quick-icon{background:#e0f5f0!important;color:#087f83!important}
+.round-arrow{background:#0e9293!important;color:#fff!important}
+.quick-action{background:#f7faf9!important;border:1px solid #e1ebe8!important;border-radius:12px!important;color:#1b3d48!important}
+.quick-action:hover{background:#eaf8f5!important;border-color:#b9e4dc!important}
+.quick-action b{color:#173744!important}
+.quick-action small{color:#6a8086!important}
+.quick-action i{color:#0b8f89!important}
+.quick-icon.purple,.quick-icon.blue,.quick-icon.teal{background:#e0f5f0!important;color:#087f83!important}
+.learning-method{margin:28px 0 24px}
+.learning-method-heading{margin-bottom:15px}
+.learning-method-heading h2{font-size:21px;margin:7px 0}
+.learning-method-heading p{font-size:12px;color:#6b8086;margin:0}
+.learning-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.learning-method-grid article{position:relative;background:#fff;border:1px solid #dce8e5;border-radius:16px;padding:19px;min-height:160px;box-shadow:0 7px 22px #173c4808}
+.method-number{position:absolute;right:17px;top:15px;color:#a6c9c4;font:700 12px 'Space Grotesk'}
+.method-icon{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;background:#e2f6f2;font-size:18px;margin-bottom:12px}
+.learning-method-grid h3{color:#173744;font-size:14px;margin:0 0 6px}
+.learning-method-grid p{color:#6b8086;font-size:11px;line-height:1.65;margin:0}
+.page-title{margin-bottom:24px}
+.page-title h1{font-size:32px}
+.lesson-list{display:grid;gap:11px}
+.lesson-card{padding:17px 19px!important;transition:transform .2s,box-shadow .2s}
+.lesson-number{background:#e4f5f1!important;color:#087e83!important}
+.lesson-number.done{background:#d9f3e5!important;color:#167c52!important}
+.lesson-info small{color:#0b8987!important}
+.lesson-info h3{color:#173744!important}
+.lesson-info span{color:#73878b!important}
+.status{background:#f1f5f4!important;color:#60777d!important}
+.status-done{background:#e2f6e9!important;color:#167c52!important}
+.outline-btn{background:#fff!important;border:1px solid #cbdedb!important;color:#17616b!important;border-radius:9px!important}
+.lesson-overview,.lesson-theory-panel,.lesson-theory-gate,.lesson-exercise-card{background:#fff!important;border:1px solid #dce8e5!important;color:#173744!important;box-shadow:0 8px 24px #173c4808!important;border-radius:18px!important}
+.lesson-overview h2,.lesson-theory-panel h2,.lesson-theory-gate h2,.lesson-exercise-card h2{color:#173744!important}
+.lesson-overview p,.lesson-theory-panel p,.lesson-theory-gate p,.lesson-exercise-card p{color:#667d83!important}
+.lesson-step{background:#f5f9f8!important;border:1px solid #e0ebe8!important}
+.lesson-step.is-current{background:#e5f7f3!important;border-color:#8ed8cc!important}
+.lesson-step-number{background:#e0eeeb!important;color:#176e70!important}
+.lesson-step-name{color:#23434c!important}
+.lesson-step small{color:#6b8588!important}
+.lesson-theory-tip{background:#eaf7f4!important;border:1px solid #ccebe4!important;color:#28575b!important}
+.lesson-theory-tip strong{color:#087f83!important}
+.lesson-exercise-card-head{border-color:#e3ece9!important}
+.lesson-state{background:#e5f6f2!important;color:#087f83!important}
+.lesson-state.complete{background:#e0f5e7!important;color:#167c52!important}
+.typing-text.lesson-typing-text,.text-reference{background:#f5f9f8!important;border:1px solid #dce8e5!important;color:#1b3b48!important;border-radius:13px!important}
+.correct-char,.text-correct{color:#12815e!important;background:#dff4e9!important}
+.wrong-char,.text-incorrect{color:#bd3d45!important;background:#ffe5e5!important}
+.current-char{background:#c9f1e9!important;border-bottom:3px solid #07958d!important;color:#0c4851!important}
+.typing-input,.typing-text-input,.text-search-wrap input,.text-level-filter{background:#fff!important;border:1px solid #cddedb!important;color:#173744!important;border-radius:11px!important}
+.typing-input:focus,.typing-text-input:focus,.text-search-wrap input:focus{outline:3px solid #16a69b22!important;border-color:#16a69b!important}
+.lesson-input-help,.tip-card{color:#60777d!important}
+.tip-card{background:#eaf7f4!important;border:1px solid #ccebe4!important;border-radius:13px!important}
+.text-library-hero{background:linear-gradient(110deg,#123d50,#0c777c)!important;border:1px solid #1a8588!important;border-radius:20px!important}
+.text-library-hero h2,.text-library-hero p{color:#fff!important}
+.text-library-hero h2 em{color:#73e4d4!important}
+.text-hero-kicker{color:#9ce9df!important}
+.text-hero-art{color:#8be4d9!important}
+.text-library-summary>div{background:#fff!important;border:1px solid #dce8e5!important;border-radius:13px!important}
+.text-library-summary strong{color:#087f83!important}
+.text-library-summary span{color:#6b8086!important}
+.text-category-filters button{background:#fff!important;border:1px solid #d6e3e0!important;color:#567078!important}
+.text-category-filters button.active{background:#dff5f0!important;border-color:#9cdbd0!important;color:#087f83!important}
+.text-card-top,.text-card-bottom{color:#698087!important}
+.text-library-card h3{color:#173744!important}
+.text-library-card p{color:#6a8086!important}
+.text-library-card strong{color:#087f83!important}
+.text-practice-header h2,.text-finished h3{color:#173744!important}
+.text-practice-header p,.text-practice-actions span{color:#6b8086!important}
+.text-live-stats>div{background:#f4f9f7!important;border:1px solid #e0ebe7!important;border-radius:10px!important}
+.text-live-stats small{color:#71878a!important}
+.text-live-stats b{color:#173744!important}
+.text-finished{background:#eaf8f1!important;border:1px solid #cdebd9!important;border-radius:14px!important}
+.text-result-grid>div{background:#fff!important;border:1px solid #dce8e5!important}
+.text-result-grid b{color:#087f83!important}
+.finger-intro,.finger-keyboard-panel,.finger-legend-panel,.finger-posture-panel{background:#fff!important;color:#173744!important;border-color:#dce8e5!important}
+.finger-intro h3,.finger-panel-heading h3,.finger-posture-panel b{color:#173744!important}
+.finger-intro p,.finger-keyboard-note,.finger-color-item small,.finger-posture-panel small{color:#6b8086!important}
+.finger-kicker,.finger-hand-label{color:#0b8987!important}
+.finger-keyboard{background:#f3f8f6!important;border-color:#dce8e5!important}
+.finger-row-label{color:#617a80!important}
+.finger-color-item{background:#f7faf9!important;border-color:#e0ebe8!important}
+.finger-color-item b{color:#173744!important}
+.finger-thumb-card{background:#fff7e8!important;border-color:#f3dfb7!important}
+.finger-thumb-card b{color:#6d4b1b!important}
+.finger-thumb-card small{color:#8a7049!important}
+.finger-posture-panel .posture-grid>div{background:#f6faf8!important;border:1px solid #e1ebe8!important;border-radius:12px}
+.account-card h2,.account-card h3,.progress-card h2,.progress-card h3{color:#173744!important}
+input,textarea,select{color:#173744}
+input::placeholder,textarea::placeholder{color:#8da0a2!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #18a99c55;outline-offset:2px}
+@media(max-width:1050px){
+ .content{padding:30px 26px 65px}
+ .hero-art{right:4%;opacity:.8}
+}
+@media(max-width:760px){
+ .sidebar{background:#102b3a!important}
+ .content{padding:23px 15px 95px}
+ .topbar{padding:0 16px;height:60px}
+ .welcome-row{align-items:flex-start;gap:10px}
+ .welcome-row h1{font-size:29px}
+ .hero-card{padding:25px 22px;min-height:270px}
+ .hero-copy{max-width:100%}
+ .hero-copy h2{font-size:31px!important}
+ .hero-art{right:-70px;opacity:.2}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learning-method-grid{grid-template-columns:1fr}
+ .learning-method-grid article{min-height:0}
+ .lesson-card{gap:10px}
+ .lesson-overview,.lesson-theory-panel,.lesson-theory-gate,.lesson-exercise-card{padding:16px!important}
+ .lesson-finger-reference{background:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
