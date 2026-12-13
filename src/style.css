@@ -765,3 +765,85 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .tour-guide-footer button{flex:0 0 auto;padding:9px 13px;border:1px solid #d7c18a;border-radius:9px;background:#d7c18a;color:#20382c;font-size:11px;font-weight:800;cursor:pointer}
 .tour-guide-footer button:hover{filter:brightness(1.06)}
 @media(max-width:600px){.tour-guide-panel{padding:16px}.tour-guide-heading h2{font-size:16px}.tour-guide-footer{align-items:flex-start;flex-direction:column}.tour-guide-footer button{width:100%}}
+
+
+/* Guided tour: clear progress, focused navigation and persistent controls. */
+.nav-item.tour-focus,
+.icon-btn.tour-focus {
+  position: relative;
+  z-index: 1002;
+  outline: 3px solid #d7c18a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(215,193,138,.18), 0 0 24px rgba(215,193,138,.42);
+  background: #fff8e8 !important;
+  color: #20382c !important;
+  animation: tour-focus-pulse 1.8s ease-in-out infinite;
+}
+.tour-guide-panel {
+  position: relative;
+  z-index: 1003;
+}
+.tour-progress-track {
+  height: 5px;
+  margin: 15px 0 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255,255,255,.17);
+}
+.tour-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#d7c18a,#9de0c1);
+  transition: width .25s ease;
+}
+.tour-guide-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tour-guide-controls button {
+  min-height: 36px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tour-guide-primary {
+  border: 1px solid #d7c18a;
+  background: #d7c18a;
+  color: #20382c;
+}
+.tour-guide-secondary {
+  border: 1px solid rgba(255,255,255,.35);
+  background: transparent;
+  color: #fffdf6;
+}
+.tour-guide-end {
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(0,0,0,.12);
+  color: #e7eee4;
+}
+.tour-guide-controls button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+@keyframes tour-focus-pulse {
+  0%,100% { outline-offset: 3px; }
+  50% { outline-offset: 6px; }
+}
+@media (max-width: 700px) {
+  .tour-guide-footer {
+    align-items: stretch;
+  }
+  .tour-guide-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .tour-guide-controls button {
+    flex: 1 1 auto;
+  }
+}
