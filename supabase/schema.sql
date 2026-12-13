@@ -19,17 +19,17 @@ create table if not exists public.progress (
 alter table public.profiles enable row level security;
 alter table public.progress enable row level security;
 drop policy if exists "Users read own profile" on public.profiles;
-create policy "Users read own profile" on public.profiles for select using (auth.uid() = id);
+create policy "Users read own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
 drop policy if exists "Users insert own profile" on public.profiles;
-create policy "Users insert own profile" on public.profiles for insert with check (auth.uid() = id);
+create policy "Users insert own profile" on public.profiles for insert to authenticated with check ((select auth.uid()) = id);
 drop policy if exists "Users update own profile" on public.profiles;
-create policy "Users update own profile" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "Users update own profile" on public.profiles for update to authenticated using ((select auth.uid()) = id) to authenticated with check ((select auth.uid()) = id);
 drop policy if exists "Users read own progress" on public.progress;
-create policy "Users read own progress" on public.progress for select using (auth.uid() = user_id);
+create policy "Users read own progress" on public.progress for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users insert own progress" on public.progress;
-create policy "Users insert own progress" on public.progress for insert with check (auth.uid() = user_id);
+create policy "Users insert own progress" on public.progress for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users update own progress" on public.progress;
-create policy "Users update own progress" on public.progress for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Users update own progress" on public.progress for update to authenticated using ((select auth.uid()) = user_id) to authenticated with check ((select auth.uid()) = user_id);
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -42,6 +42,8 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+-- Trigger functions are invoked by PostgreSQL's trigger mechanism, not via the Data API.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 
 -- Registreer elke gebruiker maximaal één keer zodra die een typeles start.
@@ -99,7 +101,7 @@ create table if not exists public.typing_streaks (
 alter table public.typing_streaks enable row level security;
 drop policy if exists "Users read own typing streak" on public.typing_streaks;
 create policy "Users read own typing streak" on public.typing_streaks
-  for select using (auth.uid() = user_id);
+  for select to authenticated using ((select auth.uid()) = user_id);
 
 create or replace function public.record_typing_lesson()
 returns jsonb
