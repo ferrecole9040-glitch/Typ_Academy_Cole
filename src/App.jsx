@@ -113,6 +113,7 @@ export default function App() {
   const [coachInput, setCoachInput] = useState("");
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
   const inputRef = useRef(null);
   const isGame = page === "catcher" || page === "race";
 
@@ -213,16 +214,31 @@ export default function App() {
 
   async function persist(next) {
     setStats(next);
+    setSaveMessage("");
     if (!supabase) {
-      localStorage.setItem("tac-progress", JSON.stringify({ stats: next, profile }));
+      try {
+        localStorage.setItem("tac-progress", JSON.stringify({ stats: next, profile }));
+        setSaveMessage("Je voortgang is op dit toestel opgeslagen.");
+      } catch {
+        setSaveMessage("Opslaan op dit toestel is mislukt. Controleer de beschikbare browseropslag.");
+      }
       return;
     }
-    if (!user) return;
-    await supabase.from("progress").upsert({
+    if (!user) {
+      setSaveMessage("Log in om je voortgang veilig online te bewaren.");
+      return;
+    }
+    const { error } = await supabase.from("progress").upsert({
       user_id: user.id, completed_lessons: next.completed, attempts: next.attempts, errors: next.errors,
       best_wpm: next.bestWpm, games: next.games, words_typed: next.words, best_accuracy: next.bestAccuracy,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
+    if (error) {
+      console.error("Voortgang opslaan mislukt:", error.message);
+      setSaveMessage("Je resultaat is zichtbaar, maar online opslaan is mislukt. Probeer opnieuw in te loggen.");
+    } else {
+      setSaveMessage("Je voortgang is veilig opgeslagen.");
+    }
   }
 
   async function authenticate(e) {
@@ -485,7 +501,7 @@ export default function App() {
           <section className="hero-card"><div className="hero-copy"><div className="hero-tag">✦ KLAAR VOOR DE VOLGENDE STAP?</div><h2>Typ slimmer.<br/><em>Word sneller.</em></h2><p>Train je vingers, bouw snelheid op en verbeter je nauwkeurigheid — stap voor stap.</p><button className="primary-btn" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>Verder oefenen <span>→</span></button></div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="keyboard-art">⌨</div><div className="float-chip chip-a">WPM <b>{stats.bestWpm}</b></div><div className="float-chip chip-b">ACCURACY <b>{stats.bestAccuracy}%</b></div></div></section>
           <div className="section-heading"><div><h2>Jouw overzicht</h2><p>Je persoonlijke resultaten in één oogopslag.</p></div><button className="text-btn" onClick={() => setPage("progress")}>Alle statistieken →</button></div>
           <div className="stats-grid"><Stat icon="◈" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length} note="Blijf oefenen" /><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"} note="Woorden per minuut" /><Stat icon="◎" label="Oefenpogingen" value={stats.attempts} note="Elke poging telt" /><Stat icon="✳" label="Gemaakte fouten" value={stats.errors} note="Leer uit elke fout" /></div>
-          <section className="streak-card"><div className="streak-flame">🔥</div><div className="streak-copy"><strong>{streakCount} dagen streak</strong><span>Volg elke dag minstens één les om je reeks te behouden.</span>{streakMessage&&<small>{streakMessage}</small>}</div><div className="freeze-pill">❄ {freezeCount} bevriezers</div></section>
+          {saveMessage&&<p className="settings-note" role="status">{saveMessage}</p>}<section className="streak-card"><div className="streak-flame">🔥</div><div className="streak-copy"><strong>{streakCount} dagen streak</strong><span>Volg elke dag minstens één les om je reeks te behouden.</span>{streakMessage&&<small>{streakMessage}</small>}</div><div className="freeze-pill">❄ {freezeCount} bevriezers</div></section>
           <div className="lower-grid"><section className="panel"><div className="panel-title"><div><h3>Opleidingsvoortgang</h3><p>Je bent goed op weg.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} van {lessons.length} lessen afgerond</span><span>Level {level}</span></div><div className="next-lesson"><div className="lesson-icon">⌨</div><div><b>{lessons.find(l => !stats.completed.includes(l.id))?.title || "Alle lessen afgerond!"}</b><small>{lessons.find(l => !stats.completed.includes(l.id))?.chapter || "Fantastisch werk"}</small></div><button className="round-arrow" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>→</button></div></section>
           <section className="panel quick-panel"><div className="panel-title"><div><h3>Snelle start</h3><p>Kies je training.</p></div><span className="sparkle">✧</span></div><button className="quick-action" onClick={() => setPage("lessons")}><span className="quick-icon purple">▤</span><span><b>Typelessen</b><small>Leer stap voor stap</small></span><i>→</i></button><button className="quick-action" onClick={() => startGame("catcher")}><span className="quick-icon blue">◉</span><span><b>Woordenvanger</b><small>Vang woorden met je toetsenbord</small></span><i>→</i></button><button className="quick-action" onClick={() => startGame("race")}><span className="quick-icon teal">➤</span><span><b>Autorace</b><small>Race naar de finish</small></span><i>→</i></button></section></div>
         </>}
