@@ -70,3 +70,9 @@ export function recordCompletedLesson(storageKey) {
   const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0},claimed:[]});
   localStorage.setItem(key,JSON.stringify({...data,daily:{date:todayKey(),attempts:data.daily?.date===todayKey()?data.daily.attempts:0,lessons:(data.daily?.date===todayKey()?data.daily.lessons:0)+1}}));
 }
+
+export function recordTypingAttempt(storageKey) {
+  const key="tac-pro-"+storageKey;
+  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0},claimed:[]});
+  localStorage.setItem(key,JSON.stringify({...data,daily:{date:todayKey(),attempts:(data.daily?.date===todayKey()?data.daily.attempts:0)+1,lessons:data.daily?.date===todayKey()?data.daily.lessons:0}}));
+}
