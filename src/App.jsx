@@ -27,6 +27,22 @@ const starterLessons = [
 // Combineer de 7 startlessen met de 60 aanvullende lessen.
 const lessons = [...starterLessons, ...extraLessons];
 
+function buildLessonExercises(item) {
+  const clean=(item.text||"").replace(/\\s+/g," ").trim();
+  const words=clean.match(/[\\p{L}\\p{N}]+/gu)||["typen","oefenen","leren"];
+  const unique=[...new Set(words.map(word=>word.toLowerCase()))];
+  const title=item.title.replace(/ · Deel \\d+$/,"");
+  const theory=item.explain||"Oefen rustig en nauwkeurig. Gebruik de juiste vingers en kijk naar het scherm.";
+  return [
+    {title:"Letters en patronen",kind:"Techniek",text:(unique.slice(0,5).join(" ")+" ").repeat(3).trim()},
+    {title:"Woorden trainen",kind:"Woordherkenning",text:[...unique.slice(0,12),...unique.slice(0,8)].join(" ")},
+    {title:"Korte zinnen",kind:"Zinsbouw",text:`Ik oefen ${title.toLowerCase()}. ${theory} Ik typ rustig en nauwkeurig.`},
+    {title:"Volledige oefentekst",kind:"Toepassing",text:clean},
+    {title:"Einduitdaging",kind:"Uitdaging",text:`${clean} ${theory} Blijf geconcentreerd, gebruik de juiste vingers en controleer iedere aanslag.`}
+  ];
+}
+
+
 const starterTextExercises = [
   { id: 1, title: "Een nieuwe dag", category: "Dagelijks leven", level: "Kort", duration: "1–2 min", text: "De ochtend begint rustig. De zon komt langzaam boven de daken uit en de straten worden wakker. In de keuken staat een kop thee klaar. Vandaag is er weer een nieuwe kans om iets bij te leren. Met een beetje oefening wordt typen elke dag gemakkelijker." },
   { id: 2, title: "Op avontuur in het bos", category: "Natuur", level: "Gemiddeld", duration: "2–3 min", text: "Achter het dorp ligt een groot bos. Smalle paadjes slingeren tussen hoge bomen en groene struiken. Vogels fluiten in de takken en ergens tikt een specht tegen een boomstam. Na een korte wandeling kom je bij een helder meer. Het water is zo stil dat de wolken erin weerspiegeld worden. Wie goed kijkt, ontdekt overal kleine details." },
@@ -88,6 +104,7 @@ export default function App() {
   const t = (key) => uiText[language]?.[key] || uiText.nl[key] || key;
   const [lesson, setLesson] = useState(lessons[0]);
   const [typed, setTyped] = useState("");
+  const [lessonExerciseIndex, setLessonExerciseIndex] = useState(0);
   const [started, setStarted] = useState(0);
   const [finished, setFinished] = useState(false);
   const [lastResult, setLastResult] = useState(null);
@@ -115,6 +132,8 @@ export default function App() {
   const [saveMessage, setSaveMessage] = useState("");
   const inputRef = useRef(null);
   const isGame = page === "catcher" || page === "race";
+  const lessonExercises = buildLessonExercises(lesson);
+  const currentExercise = lessonExercises[lessonExerciseIndex] || lessonExercises[0];
 
   useEffect(() => {
     if (!supabase) {
@@ -379,27 +398,37 @@ export default function App() {
         });
       }
     });
-    setLesson(item); setTyped(""); setStarted(0); setFinished(false); setLastResult(null); setPage("lesson");
+    setLesson(item); setTyped(""); setLessonExerciseIndex(0); setStarted(0); setFinished(false); setLastResult(null); setPage("lesson");
     setTimeout(() => inputRef.current?.focus(), 100);
   }
 
   function typeLesson(value) {
     if (finished) return;
     if (!started) setStarted(Date.now());
-    const next = value.slice(0, lesson.text.length);
+    const target=currentExercise.text;
+    const next=value.slice(0,target.length);
     setTyped(next);
-    recordTypingErrors(user?.id || "guest", lesson.text.slice(typed.length, next.length), next.slice(typed.length));
-    if (next.length >= lesson.text.length) {
-      const elapsed = Math.max(1, (Date.now() - (started || Date.now())) / 1000);
-      const errors = [...next].filter((c, i) => c !== lesson.text[i]).length;
-      const correct = next.length - errors;
-      const result = { wpm: calcWpm(correct, elapsed), accuracy: Math.round((correct / lesson.text.length) * 100), errors, seconds: Math.round(elapsed) };
-      recordTypingAttempt(user?.id || "guest", result.accuracy);
-      recordCompletedLesson(user?.id || "guest");
-      setLastResult(result); setFinished(true);
-      const completed = [...new Set([...stats.completed, lesson.id])];
-      persist({ ...stats, completed, attempts: stats.attempts + 1, errors: stats.errors + errors, bestWpm: Math.max(stats.bestWpm, result.wpm), bestAccuracy: Math.max(stats.bestAccuracy, result.accuracy) });
+    recordTypingErrors(user?.id||"guest",target.slice(typed.length,next.length),next.slice(typed.length));
+    if(next.length>=target.length){
+      const elapsed=Math.max(1,(Date.now()-(started||Date.now()))/1000);
+      const errors=[...next].filter((char,index)=>char!==target[index]).length;
+      const correct=next.length-errors;
+      const result={wpm:calcWpm(correct,elapsed),accuracy:Math.round((correct/target.length)*100),errors,seconds:Math.round(elapsed)};
+      recordTypingAttempt(user?.id||"guest",result.accuracy);
+      setLastResult(result);
+      setFinished(true);
+      if(lessonExerciseIndex===lessonExercises.length-1){
+        recordCompletedLesson(user?.id||"guest");
+        const completed=[...new Set([...stats.completed,lesson.id])];
+        persist({...stats,completed,attempts:stats.attempts+1,errors:stats.errors+errors,bestWpm:Math.max(stats.bestWpm,result.wpm),bestAccuracy:Math.max(stats.bestAccuracy,result.accuracy)});
+      }
     }
+  }
+  function nextLessonExercise(){
+    if(lessonExerciseIndex>=lessonExercises.length-1)return;
+    setLessonExerciseIndex(index=>index+1);
+    setTyped("");setStarted(0);setFinished(false);setLastResult(null);
+    setTimeout(()=>inputRef.current?.focus(),100);
   }
 
   function startTextPractice(item) {
@@ -517,7 +546,7 @@ export default function App() {
           <section className="panel quick-panel"><div className="panel-title"><div><h3>Snelle start</h3><p>Kies je training.</p></div><span className="sparkle">✧</span></div><button className="quick-action" onClick={() => setPage("lessons")}><span className="quick-icon purple">▤</span><span><b>Typelessen</b><small>Leer stap voor stap</small></span><i>→</i></button><button className="quick-action" onClick={() => setPage("games")}><span className="quick-icon blue">Aa</span><span><b>Typteksten</b><small>Oefen met teksten en onderwerpen</small></span><i>→</i></button><button className="quick-action" onClick={() => setPage("pro")}><span className="quick-icon teal">✦</span><span><b>Type Academy Pro</b><small>Bekijk je XP, badges en uitdagingen</small></span><i>→</i></button></section></div>
         </>}
         {page === "lessons" && <><PageTitle eyebrow="DE TYPEOPLEIDING" title="Typelessen" desc="Volg de opleiding op jouw tempo. Herhaal lessen zo vaak je wilt."/><div className="lesson-list">{lessons.map((l,i)=><div className="lesson-card" key={l.id}><div className={"lesson-number "+(stats.completed.includes(l.id)?"done":"")}>{stats.completed.includes(l.id)?"✓":String(i+1).padStart(2,"0")}</div><div className="lesson-info"><small>{l.chapter}</small><h3>{l.title}</h3><span>{l.level} · 3–5 minuten</span></div><span className={"status "+(stats.completed.includes(l.id)?"status-done":"")}>{stats.completed.includes(l.id)?"Voltooid":"Te oefenen"}</span><button className="outline-btn" onClick={() => beginLesson(l)}>{stats.completed.includes(l.id)?"Opnieuw":"Start les"} →</button></div>)}</div></>}
-        {page === "lesson" && <><PageTitle eyebrow={lesson.chapter} title={lesson.title} desc={lesson.explain}/><div className="typing-panel"><div className="typing-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} / {lesson.text.length} tekens</span></div><div className="typing-text">{[...lesson.text].map((c,i)=><span key={i} className={i < typed.length ? (typed[i] === c ? "correct-char":"wrong-char") : (i === typed.length ? "current-char":"")}>{c === " " ? "\u00a0" : c}</span>)}</div><input ref={inputRef} className="typing-input" value={typed} onChange={e => typeLesson(e.target.value)} onKeyDown={e => {if(e.key==="Backspace"||e.key==="Delete") e.preventDefault();}} disabled={finished} placeholder="Begin hier te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/><div className="typing-hint">⌨ Gebruik je toetsenbord. Backspace en Delete zijn uitgeschakeld.</div>{finished && <div className="result-box"><h3>Les afgerond! ✨</h3><div className="result-stats"><Stat label="Typesnelheid" value={lastResult.wpm+" WPM"}/><Stat label="Nauwkeurigheid" value={accuracy+"%"}/><Stat label="Fouten" value={lastResult.errors}/></div><button className="primary-btn" onClick={() => setPage("lessons")}>Terug naar lessen →</button></div>}</div><div className="tip-card"><b>💡 Typetip</b><p>Houd je schouders ontspannen, kijk naar het scherm en probeer iedere toets met de juiste vinger aan te slaan.</p></div></>}
+        {page === "lesson" && <><PageTitle eyebrow={lesson.chapter} title={lesson.title} desc="Leer eerst de theorie en voltooi daarna vijf verschillende typoefeningen."/><section className="panel lesson-theory-panel"><div className="eyebrow">📘 THEORIE</div><h3>Wat leer je in deze les?</h3><p>{lesson.explain}</p><p>Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk zo veel mogelijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst.</p><div className="lesson-exercise-progress"><strong>Oefening {lessonExerciseIndex+1} van 5</strong><span>{Math.round((lessonExerciseIndex+(finished?1:0))/5*100)}% voltooid</span></div><div className="progress-track"><div style={{width:((lessonExerciseIndex+(finished?1:0))/5*100)+"%"}}/></div></section><div className="typing-panel"><div className="lesson-exercise-heading"><div><span className="eyebrow">{currentExercise.kind} · OEFENING {lessonExerciseIndex+1}</span><h2>{currentExercise.title}</h2></div><span className="status">{finished?"Voltooid":"Bezig"}</span></div><div className="typing-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} / {currentExercise.text.length} tekens</span></div><div className="typing-text">{[...currentExercise.text].map((c,i)=><span key={i} className={i<typed.length?(typed[i]===c?"correct-char":"wrong-char"):(i===typed.length?"current-char":"")}>{c===" "?"\\u00a0":c}</span>)}</div><input ref={inputRef} className="typing-input" value={typed} onChange={e=>typeLesson(e.target.value)} onKeyDown={e=>{if(e.key==="Backspace"||e.key==="Delete")e.preventDefault();}} disabled={finished} placeholder="Begin hier te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/><div className="typing-hint">⌨ Gebruik je toetsenbord. Backspace en Delete zijn uitgeschakeld.</div>{finished&&<div className="result-box"><h3>{lessonExerciseIndex===4?"Alle oefeningen voltooid! 🎉":"Oefening voltooid! ✨"}</h3><div className="result-stats"><Stat label="Typesnelheid" value={lastResult.wpm+" WPM"}/><Stat label="Nauwkeurigheid" value={lastResult.accuracy+"%"}/><Stat label="Fouten" value={lastResult.errors}/></div>{lessonExerciseIndex<4?<button className="primary-btn" onClick={nextLessonExercise}>Volgende oefening →</button>:<button className="primary-btn" onClick={()=>setPage("lessons")}>Les afronden en terug →</button>}</div>}</div><div className="tip-card"><b>💡 Typetip</b><p>Houd je schouders ontspannen, kijk naar het scherm en probeer iedere toets met de juiste vinger aan te slaan.</p></div></>}
         {page === "fingers" && <><PageTitle eyebrow="TECHNIEK & HOUDING" title="Vingerbegeleiding" desc="Ontdek welke vinger bij welke toetsen hoort. Je handen keren steeds terug naar de basisrij."/><div className="finger-layout"><section className="panel"><h3>Toetsenbordindeling: {keyboardLayout}</h3><div className="keyboard"><div className="key-row">{activeKeys.top.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")} key={i}>{k}</div>)}</div><div className="key-row indent">{activeKeys.home.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")+" "+(i===3||i===6?"home-key":"")} key={i}>{k}</div>)}</div><div className="key-row indent-more">{activeKeys.bottom.map((k,i)=><div className={"key "+(i<5?"left-key":"right-key")} key={i}>{k}</div>)}</div><div className="space-key">SPATIEBALK · DUIMEN</div><div className="key-legend"><span><i className="legend-dot left"></i> Linkerhand</span><span><i className="legend-dot right"></i> Rechterhand</span><span><i className="legend-dot home"></i> Basispositie</span></div></div></section><section className="panel"><h3>Vingerverdeling</h3><div className="finger-table">{fingerRows.map((r,i)=><div className="finger-row" key={i}><span className={"finger-dot f"+i}></span><b>{r[0]}</b><span>{r.slice(1).join(" · ")}</span></div>)}</div></section></div><section className="panel posture"><h3>De juiste typehouding</h3><div className="posture-grid"><div>🪑<b>Rechtop zitten</b><small>Rug ondersteund, voeten op de grond.</small></div><div>🤲<b>Ontspannen handen</b><small>Polsen recht en vingers licht gebogen.</small></div><div>👀<b>Kijk naar het scherm</b><small>Probeer niet naar je toetsenbord te kijken.</small></div><div>🌿<b>Neem pauzes</b><small>Ontspan regelmatig je handen en schouders.</small></div></div></section></>}
         {page === "games" && <><PageTitle eyebrow="JOUW TYPEBIBLIOTHEEK" title="Typteksten" desc="Ontdek interessante teksten, oefen op je eigen tempo en volg je vooruitgang. Kies een onderwerp dat je leuk vindt en begin met typen."/>
           {!selectedText ? <><div className="text-library-hero"><div><span className="text-hero-kicker">TYPE ACADEMY · LEES & TYP</span><h2>Elke tekst maakt je <em>sterker.</em></h2><p>Train je vingers met verhalen, weetjes en uitdagingen. Rustig beginnen mag, sneller worden komt vanzelf.</p></div><div className="text-hero-art" aria-hidden="true"><span> Aa </span><b>⌨</b><i>✦</i></div></div><div className="text-library-summary"><div><strong>{textExercises.length}</strong><span>Oefenteksten</span></div><div><strong>{new Set(textExercises.map(item=>item.level)).size}</strong><span>Tekstniveaus</span></div><div><strong>{stats.attempts}</strong><span>Oefenpogingen</span></div><div><strong>{stats.bestWpm}</strong><span>Beste WPM</span></div></div><div className="text-library-toolbar"><div className="text-search-wrap"><span>⌕</span><input aria-label="Zoek een typtekst" value={textSearch} onChange={e=>setTextSearch(e.target.value)} placeholder="Zoek een onderwerp of tekst..."/></div><select className="text-level-filter" aria-label="Filter op niveau" value={textLevel} onChange={e=>setTextLevel(e.target.value)}><option>Alle niveaus</option>{[...new Set(textExercises.map(item=>item.level))].map(level=><option key={level}>{level}</option>)}</select><div className="text-category-filters">{["Alles",...new Set(textExercises.map(item=>item.category))].map(category=><button key={category} className={textCategory===category?"active":""} onClick={()=>setTextCategory(category)}>{category}</button>)}</div></div><div className="text-library-grid">{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&(textLevel==="Alle niveaus"||item.level===textLevel)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).map((item,index)=><button className="text-library-card" key={item.id} onClick={()=>startTextPractice(item)}><div className="text-card-top"><span className="text-card-number">{String(index+1).padStart(2,"0")}</span><span>{item.category}</span><b>{item.level}</b></div><h3>{item.title}</h3><p>{item.text.slice(0,180)}…</p><div className="text-card-bottom"><span>◷ {item.duration} · {item.text.length.toLocaleString("nl-BE")} tekens</span><strong>Tekst openen <span>→</span></strong></div></button>)}</div>{textExercises.filter(item=>(textCategory==="Alles"||item.category===textCategory)&&(textLevel==="Alle niveaus"||item.level===textLevel)&&((item.title+" "+item.category+" "+item.text).toLowerCase().includes(textSearch.toLowerCase()))).length===0&&<div className="text-empty-state">Geen teksten gevonden. Probeer een andere zoekterm of filter.</div>}</> :
