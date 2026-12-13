@@ -268,3 +268,7 @@
 .text-practice-actions span{font-size:12px;color:var(--muted)}
 @media(max-width:720px){.text-library-toolbar{display:flex;flex-direction:column;align-items:stretch}.text-level-filter{width:100%}.text-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.text-card-bottom{align-items:flex-start;flex-direction:column}}
 @media(max-width:420px){.text-result-grid>div{padding:10px}.text-result-grid b{font-size:16px}.text-live-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Officieel Type Academy Cole-logo in de zijbalk */
+.brand-mark-img{width:42px;height:42px;display:block;flex:0 0 42px;border-radius:13px;object-fit:cover;box-shadow:0 7px 25px #7357df55}
