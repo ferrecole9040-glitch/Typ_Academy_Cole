@@ -228,6 +228,7 @@ export default function App() {
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourDoNotShowAgain, setTourDoNotShowAgain] = useState(false);
+  const [authResolved, setAuthResolved] = useState(!supabase);
   const [proNotice, setProNotice] = useState(() => localStorage.getItem("tac-pro-notice-seen") !== new Date().toLocaleDateString("en-CA"));
   const t = (key) => uiText[language]?.[key] || uiText.nl[key] || key;
   const [lesson, setLesson] = useState(lessons[0]);
@@ -272,21 +273,29 @@ export default function App() {
       setProfile(local.profile || null);
       return;
     }
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user || null);
+      setAuthResolved(true);
+    });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user || null);
+      setAuthResolved(true);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (localStorage.getItem("tac-tour-never-show") !== "1") {
+    if (!authResolved) return;
+    const optedOut = user
+      ? user.user_metadata?.tac_tour_never_show === true
+      : localStorage.getItem("tac-tour-never-show") === "1";
+    if (!optedOut) {
       setTourStep(0);
       setTourDoNotShowAgain(false);
       setTourOpen(true);
       setPage("dashboard");
     }
-  }, []);
+  }, [authResolved, user?.id]);
 
   useEffect(() => {
     if (user?.user_metadata?.keyboard_layout) setKeyboardLayout(user.user_metadata.keyboard_layout);
@@ -475,8 +484,24 @@ export default function App() {
     { title: "Mijn voortgang", text: "Bekijk hier je resultaten en ontdek hoeveel je al hebt geleerd. Je kunt je toetsenbordindeling en taal later aanpassen via Instellingen.", page: "progress", label: "Mijn voortgang" },
     { title: "Je bent klaar om te starten!", text: "Dat was de rondleiding. Je kunt alles later terugvinden via het menu. Veel plezier en succes bij Type Academy Cole!", page: "dashboard", label: "Klaar" }
   ];
-  function closeTour() {
-    if (tourDoNotShowAgain) localStorage.setItem("tac-tour-never-show", "1");
+  async function closeTour() {
+    if (tourDoNotShowAgain) {
+      if (user && supabase) {
+        const { error } = await supabase.auth.updateUser({
+          data: { ...(user.user_metadata || {}), tac_tour_never_show: true }
+        });
+        if (error) {
+          setAuthMessage("We konden je keuze niet opslaan. Probeer het opnieuw.");
+          return;
+        }
+        setUser(current => current ? {
+          ...current,
+          user_metadata: { ...(current.user_metadata || {}), tac_tour_never_show: true }
+        } : current);
+      } else {
+        localStorage.setItem("tac-tour-never-show", "1");
+      }
+    }
     setTourOpen(false);
     setTourStep(0);
     setPage("dashboard");
