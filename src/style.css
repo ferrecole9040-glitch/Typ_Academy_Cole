@@ -733,3 +733,9 @@ input,textarea,select{color:#20382c!important}
 input::placeholder,textarea::placeholder{color:#8c998b!important}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b89a5c55;outline-offset:2px}
 @media(max-width:760px){.sidebar{background:#12372b!important}.hero-card{background:radial-gradient(ellipse at 80% 45%,#376b4d 0,#214b36 43%,#12372b 82%)!important}}
+
+/* Lesson learning focus */
+.lesson-focus-line{display:inline-flex;margin-top:8px;padding:7px 10px;border-radius:8px;background:#f3f0e4;color:#76643d;font-size:10px;font-weight:700;line-height:1.45}
+.lesson-exercise-card-head>div{min-width:0}
+.lesson-exercise-card-head p{line-height:1.65}
+@media(max-width:600px){.lesson-focus-line{font-size:9px}.lesson-exercise-card-head{align-items:flex-start;gap:8px}}
