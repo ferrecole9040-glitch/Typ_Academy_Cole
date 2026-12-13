@@ -101,6 +101,7 @@ export default function App() {
   const [settingsMessage, setSettingsMessage] = useState("");
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
+  const [proNotice, setProNotice] = useState(() => localStorage.getItem("tac-pro-notice-seen") !== new Date().toLocaleDateString("en-CA"));
   const t = (key) => uiText[language]?.[key] || uiText.nl[key] || key;
   const [lesson, setLesson] = useState(lessons[0]);
   const [typed, setTyped] = useState("");
@@ -531,11 +532,11 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><img className="brand-mark-img" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Type Academy Cole-logo" /><div className="brand-wordmark"><strong>COLE FERRE</strong><small>TYPE ACADEMY</small></div></div>
       <div className="nav-label">MENU</div>
-      <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => setPage(id)}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}</button>)}</nav>
+      <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => { setPage(id); if (id === "pro") { localStorage.setItem("tac-pro-notice-seen", new Date().toLocaleDateString("en-CA")); setProNotice(false); } }}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}{id === "pro" && proNotice && <i className="nav-notification-dot" title="Nieuwe dagelijkse uitdaging" aria-label="Nieuwe dagelijkse uitdaging" />}</button>)}</nav>
       <div className="sidebar-bottom"><div className="mini-avatar">{(profile?.display_name || user?.email || "T").slice(0,1).toUpperCase()}</div><div className="user-mini"><strong>{profile?.display_name || user?.email?.split("@")[0] || "Gastgebruiker"}</strong><small>{user ? "Online account" : "Oefenmodus"}</small></div><button className="icon-btn" title="Account" onClick={() => setPage("account")}>⚙</button></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="crumb">Type_Academy_Cole <span>/</span> {nav.find(n => n[0] === page)?.[2] || (page === "lesson" ? "Les oefenen" : page === "catcher" ? "Woordenvanger" : "Autorace")}</div><div className="top-actions"><span className="level-pill">✦ Level {level}</span>{user ? <button className="small-btn" onClick={logout}>Uitloggen</button> : <button className="small-btn" onClick={() => {setAuthMode("login");setPage("account");}}>Inloggen</button>}</div></header>
+      <header className="topbar"><div className="crumb">Type Academy Cole <span>/</span> {nav.find(n => n[0] === page)?.[2] || (page === "lesson" ? "Les oefenen" : page === "catcher" ? "Woordenvanger" : "Autorace")}</div><div className="top-actions"><span className="level-pill">✦ Level {level}</span>{user ? <button className="small-btn" onClick={logout}>Uitloggen</button> : <button className="small-btn" onClick={() => {setAuthMode("login");setPage("account");}}>Inloggen</button>}</div></header>
       <div className="content">
         {page === "dashboard" && <><div className="welcome-row"><div><div className="eyebrow">JOUW PERSOONLIJKE TYPACADEMIE</div><h1>Blijf groeien<span>.</span></h1><p className="muted">Elke aanslag brengt je dichter bij vlot en foutloos typen.</p></div><div className="date-chip">✦ JOUW TYPREIS</div></div>
           <section className="hero-card"><div className="hero-copy"><div className="hero-tag">✦ KLAAR VOOR DE VOLGENDE STAP?</div><h2>Typ slimmer.<br/><em>Word sneller.</em></h2><p>Train je vingers, bouw snelheid op en verbeter je nauwkeurigheid — stap voor stap.</p><button className="primary-btn" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>Verder oefenen <span>→</span></button></div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="keyboard-art">⌨</div><div className="float-chip chip-a">WPM <b>{stats.bestWpm}</b></div><div className="float-chip chip-b">ACCURACY <b>{stats.bestAccuracy}%</b></div></div></section>
