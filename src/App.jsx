@@ -599,7 +599,9 @@ export default function App() {
           <section className="lesson-theory-panel panel">
             <div className="lesson-section-label"><span>01</span><div><span className="eyebrow">EERST BEGRIJPEN</span><h2>Theorie van deze les</h2></div></div>
             <p>{lesson.explain}</p>
-            <div className="lesson-theory-tip"><strong>Onthoud</strong><span>Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst.</span></div>
+            {lesson.goal&&<div className="lesson-individual-goal"><strong>🎯 Lesdoel</strong><span>{lesson.goal}</span></div>}
+            {lesson.mistake&&<div className="lesson-common-mistake"><strong>Let op</strong><span>{lesson.mistake}</span></div>}
+            <div className="lesson-theory-tip"><strong>Trainingsfocus</strong><span>{lesson.focus||"Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst."}</span></div>
           </section>
           <section className="lesson-finger-reference panel">
             <div className="lesson-finger-reference-head">
