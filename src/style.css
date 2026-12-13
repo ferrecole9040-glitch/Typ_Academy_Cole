@@ -630,3 +630,106 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Final palette: deep forest green + warm champagne */
+:root{color:#20382c;background:#f6f3e9;--muted:#758276;--line:#dfe3d6;--panel:#fffdf7;--purple:#b99a5b;--blue:#476b55;--teal:#b99a5b}
+html,body,.app-shell,.main-area{background:#f6f3e9!important;color:#20382c!important}
+.sidebar{background:#12372b!important;border-color:#254c3d!important}
+.brand-mark,.mini-avatar,.account-avatar{background:linear-gradient(135deg,#d2b979,#a88748)!important;box-shadow:0 7px 22px #091f1738!important}
+.brand-mark span{color:#173e30!important}
+.brand-wordmark strong{color:#fffdf6!important}
+.brand-wordmark small,.nav-label{color:#b4c6b7!important}
+.nav-item{color:#d0dbd0!important}
+.nav-item:hover{background:#ffffff12!important}
+.nav-item.active{background:#ffffff16!important;box-shadow:inset 3px 0 #d6bd7e!important;color:#fff!important}
+.nav-item.active>span{color:#e2cd96!important}
+.nav-item b{color:#d5c18e!important}
+.sidebar-bottom{border-color:#355a49!important}
+.user-mini strong{color:#fffdf6!important}.user-mini small{color:#b5c8ba!important}
+.icon-btn{color:#d0dbd0!important}
+.topbar{background:#fffdf7ed!important;border-color:#e4e5d9!important}
+.crumb{color:#667668!important}
+.level-pill,.date-chip{background:#f2ead5!important;border:1px solid #e3d4ad!important;color:#755d2c!important}
+.small-btn{background:#fffdf7!important;border-color:#d9dfd3!important;color:#31533f!important}
+.welcome-row h1,.page-title h1,.section-heading h2,.learning-method-heading h2{color:#1b3b2b!important}
+.welcome-row h1 span,.page-title h1 span{color:#b08d4b!important}
+.eyebrow,.text-btn,.lesson-info small{color:#8a6c35!important}
+.muted,.page-title p,.section-heading p,.panel-title p{color:#758276!important}
+.hero-card{background:radial-gradient(ellipse at 80% 45%,#376b4d 0,#214b36 43%,#12372b 82%)!important;border-color:#315c42!important;box-shadow:0 18px 42px #173a291e!important}
+.hero-tag{color:#e2d09e!important}
+.hero-copy h2{color:#fffdf6!important}
+.hero-copy h2 em{color:#e1c98b!important}
+.hero-copy p{color:#e0e8dc!important}
+.primary-btn{background:linear-gradient(105deg,#d7c18a,#b49455)!important;color:#263b2b!important;box-shadow:0 8px 22px #091f172e!important}
+.primary-btn:hover{filter:brightness(1.05)}
+.orbit{border-color:#d8c38b66!important}.orbit-two{border-color:#d9e7d355!important}
+.float-chip{background:#183f30!important;border-color:#71896c!important;color:#dce4d5!important}
+.float-chip b{color:#fffdf6!important}
+.stat-card,.stat-box,.panel,.lesson-card,.text-library-card,.text-practice-panel,.game-stage,.account-card,.progress-card,.pro-card{background:#fffdf7!important;border-color:#e2e4d9!important;color:#20382c!important;box-shadow:0 7px 22px #233c2c0a!important}
+.stat-card strong,.stat-card b,.stat-value,.panel-title h3,.panel-title h2,.panel h3,.lesson-info h3{color:#203b2c!important}
+.stat-card small,.stat-card span,.stat-note{color:#758276!important}
+.stat-icon,.lesson-icon,.quick-icon,.method-icon{background:#edf0e5!important;color:#315d3e!important}
+.streak-card{background:linear-gradient(100deg,#e9eddf,#f3efdf)!important;border-color:#dce2cf!important;color:#294735!important}
+.streak-copy strong{color:#234a34!important}.streak-copy span,.streak-copy small{color:#6e7c68!important}
+.freeze-pill{background:#fffdf7!important;border-color:#e1d7b9!important;color:#856c37!important}
+.progress-track,.lesson-progress-line,.text-progress-track{background:#e8e9df!important}
+.progress-track>div,.lesson-progress-line>div,.text-progress-track>div{background:linear-gradient(90deg,#557b55,#b89a5c)!important}
+.next-lesson,.quick-action{background:#f8f7ef!important;border-color:#e4e6db!important;color:#294435!important}
+.quick-action:hover{background:#f0f1e7!important;border-color:#cdd7c5!important}
+.quick-action b{color:#203b2c!important}.quick-action small{color:#748174!important}.quick-action i,.round-arrow{color:#fff!important}
+.round-arrow{background:#315c3e!important}
+.quick-icon.purple,.quick-icon.blue,.quick-icon.teal{background:#edf0e5!important;color:#315d3e!important}
+.learning-method-grid article{background:#fffdf7!important;border-color:#e2e4d9!important;box-shadow:0 7px 22px #233c2c08!important}
+.method-number{color:#b39b66!important}.learning-method-grid h3{color:#294435!important}.learning-method-grid p{color:#758276!important}
+.lesson-number{background:#edf0e5!important;color:#315d3e!important}
+.lesson-number.done{background:#e5efdf!important;color:#347248!important}
+.lesson-info span{color:#758276!important}
+.status{background:#f0f1e9!important;color:#667668!important}
+.status-done{background:#e6efe0!important;color:#347248!important}
+.outline-btn{background:#fffdf7!important;border-color:#d5ddcf!important;color:#315b3d!important}
+.outline-btn:hover{background:#f0f2e9!important;border-color:#aabf9e!important;color:#244a31!important}
+.lesson-overview,.lesson-theory-panel,.lesson-theory-gate,.lesson-exercise-card{background:#fffdf7!important;border-color:#e1e4d9!important;color:#20382c!important}
+.lesson-overview h2,.lesson-theory-panel h2,.lesson-theory-gate h2,.lesson-exercise-card h2{color:#203b2c!important}
+.lesson-overview p,.lesson-theory-panel p,.lesson-theory-gate p,.lesson-exercise-card p{color:#758276!important}
+.lesson-step{background:#f8f7ef!important;border-color:#e4e6db!important}
+.lesson-step.is-current{background:#f1eddf!important;border-color:#d8c58f!important}
+.lesson-step-number{background:#e9ecdf!important;color:#315d3e!important}
+.lesson-step-name{color:#294435!important}.lesson-step small{color:#748174!important}
+.lesson-theory-tip,.tip-card{background:#f3f0e4!important;border-color:#e6dcc0!important;color:#5d5a43!important}
+.lesson-theory-tip strong{color:#7b6333!important}
+.lesson-state{background:#f1eddf!important;color:#806832!important}
+.lesson-state.complete{background:#e5efdf!important;color:#347248!important}
+.typing-text.lesson-typing-text,.text-reference{background:#f8f7ef!important;border-color:#e2e4d9!important;color:#294435!important}
+.correct-char,.text-correct{color:#276b43!important;background:#e4efdf!important}
+.wrong-char,.text-incorrect{color:#a63d3d!important;background:#fae7e2!important}
+.current-char{background:#efe3bf!important;border-bottom:3px solid #a98749!important;color:#493b20!important}
+.typing-input,.typing-text-input,.text-search-wrap input,.text-level-filter{background:#fffdf7!important;border-color:#d8dfd3!important;color:#20382c!important}
+.typing-input:focus,.typing-text-input:focus,.text-search-wrap input:focus{outline:3px solid #b89a5c25!important;border-color:#a98c51!important}
+.text-library-hero{background:linear-gradient(110deg,#12372b,#355e40)!important;border-color:#53744e!important}
+.text-library-hero h2,.text-library-hero p{color:#fffdf6!important}.text-library-hero h2 em{color:#e1c98b!important}.text-hero-kicker{color:#e5d7ac!important}
+.text-library-summary>div{background:#fffdf7!important;border-color:#e2e4d9!important}
+.text-library-summary strong,.text-library-card strong{color:#806832!important}
+.text-library-summary span,.text-card-top,.text-card-bottom,.text-library-card p{color:#758276!important}
+.text-category-filters button{background:#fffdf7!important;border-color:#dfe3d6!important;color:#607365!important}
+.text-category-filters button.active{background:#f1eddf!important;border-color:#d8c58f!important;color:#735d30!important}
+.text-library-card h3,.text-practice-header h2,.text-finished h3{color:#203b2c!important}
+.text-live-stats>div,.text-result-grid>div{background:#f8f7ef!important;border-color:#e2e4d9!important}
+.text-live-stats small,.text-practice-header p,.text-practice-actions span{color:#758276!important}
+.text-live-stats b,.text-result-grid b{color:#315d3e!important}
+.text-finished{background:#edf2e7!important;border-color:#d9e5d0!important}
+.finger-intro,.finger-keyboard-panel,.finger-legend-panel,.finger-posture-panel{background:#fffdf7!important;color:#20382c!important;border-color:#e2e4d9!important}
+.finger-intro h3,.finger-panel-heading h3,.finger-posture-panel b{color:#203b2c!important}
+.finger-intro p,.finger-keyboard-note,.finger-color-item small,.finger-posture-panel small{color:#758276!important}
+.finger-kicker,.finger-hand-label{color:#806832!important}
+.finger-keyboard{background:#f8f7ef!important;border-color:#e2e4d9!important}
+.finger-row-label{color:#758276!important}
+.finger-color-item{background:#f8f7ef!important;border-color:#e2e4d9!important}
+.finger-color-item b{color:#203b2c!important}
+.finger-thumb-card{background:#f6f0df!important;border-color:#e8d9b2!important}
+.finger-thumb-card b{color:#735d30!important}.finger-thumb-card small{color:#8a7952!important}
+.account-card h2,.account-card h3,.progress-card h2,.progress-card h3{color:#203b2c!important}
+input,textarea,select{color:#20382c!important}
+input::placeholder,textarea::placeholder{color:#8c998b!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b89a5c55;outline-offset:2px}
+@media(max-width:760px){.sidebar{background:#12372b!important}.hero-card{background:radial-gradient(ellipse at 80% 45%,#376b4d 0,#214b36 43%,#12372b 82%)!important}}
