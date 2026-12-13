@@ -26,7 +26,7 @@ const modules = [
     title: "Onderste rij oefenen",
     texts: [
       "zxcv nm, zxcv nm, zacht mens",
-      "zon zee zeer zenuwzaam mens",
+      "zon zee zeer zenuwachtig mens",
       "vaak vindt mijn zus zes mooie dozen",
       "mijn naam staat netjes op deze pagina",
       "xeno zucht zacht en zoekt zijn jas"
@@ -47,7 +47,7 @@ const modules = [
     chapter: "Hoofdstuk 8 · Hoofdletters", level: "Starter", explain: "Gebruik Shift met de andere hand om hoofdletters te typen. Houd je houding ontspannen.",
     title: "Hoofdletters typen",
     texts: [
-      "Ferre leert typen met Typ Academy.",
+      "Ferre leert typen met Type Academy.",
       "Maandag begint een nieuwe oefenweek.",
       "België heeft mooie steden en dorpen.",
       "Typ rustig, kijk goed en blijf oefenen.",
@@ -159,7 +159,7 @@ const modules = [
     texts: [
           "België heeft steden zoals Gent en Brugge.",
           "Maandag start Ferre met een nieuwe training.",
-          "Typ Academy helpt je stap voor stap vooruit.",
+          "Type Academy helpt je stap voor stap vooruit.",
           "Elke zin begint met een hoofdletter.",
           "Oefen Shift links en rechts met beide handen."
     ]
