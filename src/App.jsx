@@ -436,7 +436,14 @@ export default function App() {
           messages: nextMessages
         }
       });
-      if (error) throw error;
+      if (error) {
+        let detail = data?.error;
+        try {
+          const payload = await error.context?.json?.();
+          detail = payload?.error || detail;
+        } catch { /* Gebruik hieronder de veilige algemene melding. */ }
+        throw new Error(detail || "Ferre is tijdelijk niet bereikbaar. Controleer de AI-configuratie en probeer opnieuw.");
+      }
       if (!data?.reply) throw new Error(data?.error || "Ferre kon niet antwoorden.");
       setCoachMessages(current => [...current, { role: "assistant", content: data.reply }].slice(-12));
     } catch (error) {
