@@ -751,3 +751,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Keuze om de welkomsttour niet opnieuw te tonen */
 .tour-no-show{display:flex;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border:1px solid #d7c18a55;border-radius:12px;background:#d7c18a12;color:#f6f3e9;font-size:12px;font-weight:700;cursor:pointer}
 .tour-no-show input{width:17px;height:17px;accent-color:#d7c18a;cursor:pointer}
+
+
+/* Interactieve rondleiding: bezoekers ontdekken zelf het platform */
+.tour-guide-panel{position:relative;margin:0 0 24px;padding:20px 22px;background:linear-gradient(120deg,#173f2d,#315d3d);border:1px solid #55764e;border-radius:17px;color:#fffdf6;box-shadow:0 12px 30px #173a2918}
+.tour-guide-heading{display:flex;align-items:center;gap:12px}
+.tour-guide-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:#d7c18a;color:#17372a;font-size:21px}
+.tour-guide-heading small{display:block;margin-bottom:4px;color:#e3d19c;font-size:9px;font-weight:800;letter-spacing:.13em}
+.tour-guide-heading h2{margin:0;color:#fffdf6;font-size:19px;line-height:1.3}
+.tour-guide-panel>p{max-width:850px;margin:13px 0 16px;color:#e7eee4;font-size:13px;line-height:1.7}
+.tour-guide-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:13px;border-top:1px solid #ffffff2a}
+.tour-guide-footer span{color:#d5e0d2;font-size:11px;line-height:1.5}
+.tour-guide-footer button{flex:0 0 auto;padding:9px 13px;border:1px solid #d7c18a;border-radius:9px;background:#d7c18a;color:#20382c;font-size:11px;font-weight:800;cursor:pointer}
+.tour-guide-footer button:hover{filter:brightness(1.06)}
+@media(max-width:600px){.tour-guide-panel{padding:16px}.tour-guide-heading h2{font-size:16px}.tour-guide-footer{align-items:flex-start;flex-direction:column}.tour-guide-footer button{width:100%}}
