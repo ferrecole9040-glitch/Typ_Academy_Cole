@@ -354,3 +354,10 @@
 .lesson-completion-title strong{font-size:14px;color:#40d9c2}.lesson-completion-title p{margin:4px 0 0;color:#aaa8bd;font-size:11px;line-height:1.5}
 .lesson-next-button{margin-top:16px;min-height:45px;padding:0 18px;font-weight:850}
 @media(max-width:760px){.lesson-overview,.lesson-theory-panel,.lesson-exercise-card{padding:17px}.lesson-stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-step:last-child{grid-column:span 2}.lesson-exercise-card-head{flex-direction:column}.lesson-count{min-width:65px;min-height:65px}}
+
+
+.lesson-theory-gate{margin:18px 0 24px;padding:26px;border:1px solid #9873f777;border-radius:18px;background:linear-gradient(145deg,#9873f71a,#40d9c20a);text-align:center}
+.lesson-theory-gate-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 13px;border-radius:17px;background:#9873f722;font-size:27px}
+.lesson-theory-gate h2{margin:7px 0 9px;font-size:clamp(19px,2.4vw,25px)}
+.lesson-theory-gate p{max-width:560px;margin:0 auto;color:var(--muted,#aaa8bd);font-size:13px;line-height:1.75}
+.lesson-theory-gate .lesson-next-button{margin-top:20px}
