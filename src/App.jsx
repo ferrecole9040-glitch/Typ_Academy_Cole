@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import extraLessons from "./extraLessons.js";
 import longTypingTexts from "./typingTexts.js";
+import AcademyPro, { recordTypingErrors, recordTypingAttempt, recordCompletedLesson } from "./AcademyPro.jsx";
 
 const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || "").trim().replace(/\/$/, "");
 const supabaseKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
@@ -109,10 +110,6 @@ export default function App() {
   const [textMistakes, setTextMistakes] = useState(0);
   const [textKeystrokes, setTextKeystrokes] = useState(0);
   const [textLastResult, setTextLastResult] = useState(null);
-  const [coachMessages, setCoachMessages] = useState([]);
-  const [coachInput, setCoachInput] = useState("");
-  const [coachLoading, setCoachLoading] = useState(false);
-  const [coachError, setCoachError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const inputRef = useRef(null);
   const isGame = page === "catcher" || page === "race";
@@ -349,7 +346,10 @@ export default function App() {
     if (!started) setStarted(Date.now());
     const next = value.slice(0, lesson.text.length);
     setTyped(next);
+    recordTypingErrors(user?.id || "guest", lesson.text.slice(typed.length, next.length), next.slice(typed.length));
     if (next.length >= lesson.text.length) {
+      recordTypingAttempt(user?.id || "guest");
+      recordCompletedLesson(user?.id || "guest");
       const elapsed = Math.max(1, (Date.now() - (started || Date.now())) / 1000);
       const errors = [...next].filter((c, i) => c !== lesson.text[i]).length;
       const correct = next.length - errors;
@@ -394,8 +394,10 @@ export default function App() {
     setTextMistakes(nextMistakes);
     setTextKeystrokes(nextKeystrokes);
     setTextValue(value);
+    if (added > 0) recordTypingErrors(user?.id || "guest", selectedText.text.slice(textValue.length, value.length), value.slice(textValue.length));
 
     if (value === selectedText.text) {
+      recordTypingAttempt(user?.id || "guest");
       const elapsed = Math.max(1, (now - startedAt) / 1000);
       const wpm = calcWpm(value.length, elapsed);
       const accuracy = nextKeystrokes ? Math.max(0, Math.round(((nextKeystrokes - nextMistakes) / nextKeystrokes) * 100)) : 100;
@@ -412,50 +414,6 @@ export default function App() {
     }
   }
 
-  async function sendCoachMessage(e) {
-    e?.preventDefault?.();
-    const content = coachInput.trim();
-    if (!content || coachLoading) return;
-    if (!user || !supabase) {
-      setCoachError("Log eerst in om je persoonlijke AI-coach te gebruiken.");
-      return;
-    }
-    const nextMessages = [...coachMessages, { role: "user", content }].slice(-12);
-    setCoachMessages(nextMessages);
-    setCoachInput("");
-    setCoachError("");
-    setCoachLoading(true);
-    try {
-      const coachName = profile?.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "typist";
-      const { data, error } = await supabase.functions.invoke("ferre-coach", {
-        body: {
-          name: coachName,
-          stats: {
-            completedLessons: stats.completed.length,
-            totalLessons: lessons.length,
-            bestWpm: stats.bestWpm,
-            bestAccuracy: stats.bestAccuracy,
-            attempts: stats.attempts
-          },
-          messages: nextMessages
-        }
-      });
-      if (error) {
-        let detail = data?.error;
-        try {
-          const payload = await error.context?.json?.();
-          detail = payload?.error || detail;
-        } catch { /* Gebruik hieronder de veilige algemene melding. */ }
-        throw new Error(detail || "Ferre is tijdelijk niet bereikbaar. Controleer de AI-configuratie en probeer opnieuw.");
-      }
-      if (!data?.reply) throw new Error(data?.error || "Ferre kon niet antwoorden.");
-      setCoachMessages(current => [...current, { role: "assistant", content: data.reply }].slice(-12));
-    } catch (error) {
-      setCoachError(error?.message || "Ferre is tijdelijk niet bereikbaar. Probeer het opnieuw.");
-    } finally {
-      setCoachLoading(false);
-    }
-  }
 
   function startGame(type) {
     setGameType(type); setGameInput(""); setGameWord(type === "sentence" ? sentences[Math.floor(Math.random()*sentences.length)] : type === "letters" ? shortWords[Math.floor(Math.random()*shortWords.length)] : words[Math.floor(Math.random() * words.length)]);
@@ -483,7 +441,7 @@ export default function App() {
 
   const nav = [
     ["dashboard","⌂",t("dashboard")],["lessons","▤",t("lessons")],["fingers","⌨",t("fingers")],
-    ["games","Aa",t("games")],["coach","✦","AI-coach Ferre"],["progress","◷",t("progress")],["account","⚙",t("account")],
+    ["games","Aa",t("games")],["pro","✦","Type Academy Pro"],["progress","◷",t("progress")],["account","⚙",t("account")],
     ...(user?.email?.toLowerCase() === "ferrecole9040@gmail.com" ? [["admin","◆","Beheer"]] : [])
   ];
   const activeKeys = keyboardMaps[keyboardLayout] || keyboardMaps["AZERTY (Belgisch)"];
@@ -543,7 +501,7 @@ export default function App() {
           <div className="world-caption">{({catcher:"KRISTALENEILAND",race:"TURBO CIRCUIT",blitz:"BLIKSEMSPRINT",precision:"PRECISIEPLANEET",combo:"COMBOKASTEEL",sentence:"VERHALENWERELD",letters:"PIXELPARK",marathon:"KAMPIOENENBERG"})[gameType]}</div>
           {gameType==="race"&&<div className="race-progress world-race-progress"><div style={{width:raceProgress+"%"}}></div></div>}
         </div>{gameRunning && gameType!=="catcher"?<><div className="target-word">{gameWord}</div><form className="game-form" onSubmit={submitGameWord}><input id="game-input" value={gameInput} onChange={e=>setGameInput(e.target.value)} placeholder={gameType==="sentence"?"Typ de volledige zin...":"Typ hier..."} autoComplete="off" spellCheck="false" autoFocus/><button className="primary-btn">Verstuur ↵</button></form><p className="typing-hint">Tip: typ nauwkeurig. Je score wordt bijgewerkt na ieder juist woord.</p></>:!gameRunning?<div className="game-over"><h2>{gameTime===0?"Tijd is om!":"Uitstekend gespeeld!"}</h2><p>Je typte {gameWords} opdrachten goed en behaalde {gameScore} punten.</p><p className="game-result-detail">Fouten: {gameErrors} · Gemiddelde score per opdracht: {gameWords?Math.round(gameScore/gameWords):0}</p><button className="primary-btn" onClick={()=>startGame(gameType)}>Opnieuw spelen ↻</button><button className="outline-btn" onClick={()=>{finishGame();setPage("games");}}>Resultaat bewaren</button></div>:null}</section></>}
-        {page === "coach" && <><PageTitle eyebrow="JOUW PERSOONLIJKE TYPBEGELEIDER" title="AI-coach Ferre" desc="Stel vragen over typen, vraag om een oefening of bekijk samen je voortgang."/><section className="panel coach-panel"><div className="coach-welcome"><div className="coach-avatar">F</div><div><span className="eyebrow">TYPE ACADEMY COACH</span><h2>Welkom{(profile?.display_name || user?.user_metadata?.display_name || user?.email?.split("@")[0]) ? ", " + (profile?.display_name || user?.user_metadata?.display_name || user?.email?.split("@")[0]) : ""}!</h2><p>Ik ben Ferre. Ik help je stap voor stap beter typen.</p></div></div>{!user ? <div className="coach-notice">Log in op je account om met Ferre te chatten. <button className="primary-btn" onClick={()=>setPage("account")}>Inloggen</button></div> : <><div className="coach-suggestions"><button onClick={()=>setCoachInput("Hoe kan ik nauwkeuriger leren typen?")}>🎯 Nauwkeuriger typen</button><button onClick={()=>setCoachInput("Maak een korte typtraining voor mij.")}>⌨️ Maak een training</button><button onClick={()=>setCoachInput("Hoe kan ik mijn typesnelheid verbeteren?")}>⚡ Sneller typen</button></div><div className="coach-chat" aria-live="polite">{coachMessages.length===0 && <div className="coach-bubble assistant"><b>Ferre</b><p>Hoi! Waar wil je vandaag aan werken? Je kunt me alles vragen over typtechniek, je toetsenbord, lessen en je voortgang.</p></div>}{coachMessages.map((message,index)=><div key={index} className={"coach-bubble "+(message.role==="user"?"user":"assistant")}><b>{message.role==="user"?"Jij":"Ferre"}</b><p>{message.content}</p></div>)}{coachLoading&&<div className="coach-bubble assistant"><b>Ferre</b><p>Even nadenken…</p></div>}</div>{coachError&&<p className="auth-message">{coachError}</p>}<form className="coach-compose" onSubmit={sendCoachMessage}><textarea value={coachInput} onChange={e=>setCoachInput(e.target.value)} placeholder="Stel je vraag aan Ferre…" rows="2" maxLength="1200"/><button className="primary-btn" disabled={coachLoading||!coachInput.trim()}>{coachLoading?"Even geduld…":"Verstuur ↑"}</button></form><p className="coach-footnote">Je chat wordt niet als voortgang opgeslagen. Deel nooit je wachtwoord of geheime codes.</p></>}</section></>}
+        {page === "pro" && <AcademyPro stats={stats} lessons={lessons} user={user} onStartLesson={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}/>}
         {page === "progress" && <><PageTitle eyebrow="JOUW RESULTATEN" title="Mijn voortgang" desc="Bekijk hoe je groeit met iedere les en ieder spel."/><section className="streak-card"><div className="streak-flame">🔥</div><div className="streak-copy"><strong>{streakCount} dagen streak</strong><span>Elke dag minstens één les volgen houdt je streak actief.</span>{streakMessage&&<small>{streakMessage}</small>}</div><div className="freeze-pill">❄ {freezeCount} bevriezers</div></section><div className="stats-grid"><Stat icon="▤" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length}/><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"}/><Stat icon="◎" label="Oefenpogingen" value={stats.attempts}/><Stat icon="✳" label="Gemaakte fouten" value={stats.errors}/></div><section className="panel progress-detail"><div className="panel-title"><div><h3>Opleiding</h3><p>Je huidige level is Level {level}.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} lessen voltooid</span><span>{lessons.length-stats.completed.length} te gaan</span></div></section><div className="stats-grid extra-stats"><Stat label="Typteksten-sessies" value={stats.games}/><Stat label="Woorden in oefeningen" value={stats.words}/><Stat label="Beste nauwkeurigheid" value={stats.bestAccuracy+"%"}/><Stat label="Huidig level" value={level}/></div></>}
         {page === "admin" && user?.email?.toLowerCase() === "ferrecole9040@gmail.com" && <><PageTitle eyebrow="ALLEEN VOOR DE EIGENAAR" title="Beheerdersoverzicht" desc="Aantal unieke accounts dat minstens één typeles heeft gestart."/><section className="panel admin-panel"><div className="eyebrow">UNIEKE LESVOLGERS</div><strong className="admin-count">{lessonParticipantCount === null ? "—" : lessonParticipantCount}</strong><p>Iedere geregistreerde gebruiker telt één keer, ook als die persoon meerdere lessen volgt. Jij telt zelf ook mee wanneer je een les start.</p><button className="outline-btn" onClick={() => supabase.rpc("get_lesson_participant_count").then(({data,error}) => {if(!error)setLessonParticipantCount(Number(data));})}>Teller vernieuwen ↻</button></section></>}
         {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn auth-submit" disabled={authLoading||!supabase}>{authLoading?"Even geduld...":authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">{supabaseConfigError} {supabaseUrl&&!validSupabaseUrl?"Ga in Supabase naar Project Settings → API en kopieer de Project URL.": "Controleer in GitHub bij Settings → Secrets and variables → Actions of VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY juist zijn ingevuld."}</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><p className="settings-note">Je kunt deze keuzes later altijd opnieuw aanpassen. De vingerbegeleiding gebruikt de gekozen toetsenbordindeling.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
