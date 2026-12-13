@@ -275,6 +275,7 @@ export default function App() {
           })
         : await supabase.auth.signInWithPassword({ email, password: authPassword });
       if (result.error) {
+        if (authMode === "register") localStorage.removeItem("tac-tour-pending-email");
         const message = result.error.message || "Er ging iets mis.";
         if (/invalid path specified in request url/i.test(message)) {
           setAuthMessage("De Supabase Project URL in GitHub is niet juist. Controleer of VITE_SUPABASE_URL exact de Project URL is die eindigt op .supabase.co.");
