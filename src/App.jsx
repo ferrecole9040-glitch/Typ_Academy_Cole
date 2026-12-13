@@ -348,12 +348,12 @@ export default function App() {
     setTyped(next);
     recordTypingErrors(user?.id || "guest", lesson.text.slice(typed.length, next.length), next.slice(typed.length));
     if (next.length >= lesson.text.length) {
-      recordTypingAttempt(user?.id || "guest");
-      recordCompletedLesson(user?.id || "guest");
       const elapsed = Math.max(1, (Date.now() - (started || Date.now())) / 1000);
       const errors = [...next].filter((c, i) => c !== lesson.text[i]).length;
       const correct = next.length - errors;
       const result = { wpm: calcWpm(correct, elapsed), accuracy: Math.round((correct / lesson.text.length) * 100), errors, seconds: Math.round(elapsed) };
+      recordTypingAttempt(user?.id || "guest", result.accuracy);
+      recordCompletedLesson(user?.id || "guest");
       setLastResult(result); setFinished(true);
       const completed = [...new Set([...stats.completed, lesson.id])];
       persist({ ...stats, completed, attempts: stats.attempts + 1, errors: stats.errors + errors, bestWpm: Math.max(stats.bestWpm, result.wpm), bestAccuracy: Math.max(stats.bestAccuracy, result.accuracy) });
@@ -397,11 +397,11 @@ export default function App() {
     if (added > 0) recordTypingErrors(user?.id || "guest", selectedText.text.slice(textValue.length, value.length), value.slice(textValue.length));
 
     if (value === selectedText.text) {
-      recordTypingAttempt(user?.id || "guest");
       const elapsed = Math.max(1, (now - startedAt) / 1000);
       const wpm = calcWpm(value.length, elapsed);
       const accuracy = nextKeystrokes ? Math.max(0, Math.round(((nextKeystrokes - nextMistakes) / nextKeystrokes) * 100)) : 100;
       const result = { wpm, accuracy, errors: nextMistakes, seconds: Math.round(elapsed) };
+      recordTypingAttempt(user?.id || "guest", accuracy);
       setTextLastResult(result);
       setTextFinished(true);
       persist({
