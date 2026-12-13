@@ -226,6 +226,7 @@ export default function App() {
   const [language, setLanguage] = useState("nl");
   const [settingsMessage, setSettingsMessage] = useState("");
   const [tourOpen, setTourOpen] = useState(false);
+  const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourDoNotShowAgain, setTourDoNotShowAgain] = useState(false);
   const [authResolved, setAuthResolved] = useState(!supabase);
@@ -484,6 +485,12 @@ export default function App() {
     { title: "Mijn voortgang", text: "Bekijk hier je resultaten en ontdek hoeveel je al hebt geleerd. Je kunt je toetsenbordindeling en taal later aanpassen via Instellingen.", page: "progress", label: "Mijn voortgang" },
     { title: "Je bent klaar om te starten!", text: "Dat was de rondleiding. Je kunt alles later terugvinden via het menu. Veel plezier en succes bij Type Academy Cole!", page: "dashboard", label: "Klaar" }
   ];
+  function startTour() {
+    setTourOpen(false);
+    setTourActive(true);
+    setTourStep(1);
+    setPage("dashboard");
+  }
   async function closeTour() {
     if (tourDoNotShowAgain) {
       if (user && supabase) {
@@ -503,6 +510,7 @@ export default function App() {
       }
     }
     setTourOpen(false);
+    setTourActive(false);
     setTourStep(0);
     setPage("dashboard");
   }
@@ -689,12 +697,17 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><img className="brand-mark-img" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Type Academy Cole-logo" /><div className="brand-wordmark"><strong>COLE FERRE</strong><small>TYPE ACADEMY</small></div></div>
       <div className="nav-label">MENU</div>
-      <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => { setPage(id); if (id === "pro") { localStorage.setItem("tac-pro-notice-seen", new Date().toLocaleDateString("en-CA")); setProNotice(false); } }}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}{id === "pro" && proNotice && <i className="nav-notification-dot" title="Nieuwe dagelijkse uitdaging" aria-label="Nieuwe dagelijkse uitdaging" />}</button>)}</nav>
+      <nav>{nav.map(([id, icon, label]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => { setPage(id); if (tourActive) setTourStep(1); if (id === "pro") { localStorage.setItem("tac-pro-notice-seen", new Date().toLocaleDateString("en-CA")); setProNotice(false); } }}><span>{icon}</span>{label}{id === "lessons" && <b>{stats.completed.length}/{lessons.length}</b>}{id === "pro" && proNotice && <i className="nav-notification-dot" title="Nieuwe dagelijkse uitdaging" aria-label="Nieuwe dagelijkse uitdaging" />}</button>)}</nav>
       <div className="sidebar-bottom"><div className="mini-avatar">{(profile?.display_name || user?.email || "T").slice(0,1).toUpperCase()}</div><div className="user-mini"><strong>{profile?.display_name || user?.email?.split("@")[0] || "Gastgebruiker"}</strong><small>{user ? "Online account" : "Oefenmodus"}</small></div><button className="icon-btn" title="Account" onClick={() => setPage("account")}>⚙</button></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="crumb">Type Academy Cole <span>/</span> {nav.find(n => n[0] === page)?.[2] || (page === "lesson" ? "Les oefenen" : page === "catcher" ? "Woordenvanger" : "Autorace")}</div><div className="top-actions"><span className="level-pill">✦ Level {level}</span>{user ? <button className="small-btn" onClick={logout}>Uitloggen</button> : <button className="small-btn" onClick={() => {setAuthMode("login");setPage("account");}}>Inloggen</button>}</div></header>
+      <header className="topbar"><div className="crumb">Type Academy Cole <span>/</span> {nav.find(n => n[0] === page)?.[2] || (page === "lesson" ? "Les oefenen" : page === "catcher" ? "Woordenvanger" : "Autorace")}</div><div className="top-actions"><span className="level-pill">✦ Level {level}</span><button className="small-btn" onClick={()=>{setTourDoNotShowAgain(false);setTourOpen(true);setTourActive(false);setTourStep(0);}}>Rondleiding</button>{user ? <button className="small-btn" onClick={logout}>Uitloggen</button> : <button className="small-btn" onClick={() => {setAuthMode("login");setPage("account");}}>Inloggen</button>}</div></header>
       <div className="content">
+        {tourActive && <section className="tour-guide-panel" aria-live="polite">
+          <div className="tour-guide-heading"><span className="tour-guide-icon">🧭</span><div><small>INTERACTIEVE RONDLEIDING</small><h2>{page === "dashboard" ? "Ontdek je dashboard" : page === "lessons" ? "Ontdek Typelessen" : page === "games" ? "Ontdek Typteksten" : page === "pro" ? "Ontdek Type Academy Pro" : page === "progress" ? "Ontdek Mijn voortgang" : page === "fingers" ? "Ontdek Vingerbegeleiding" : page === "account" ? "Ontdek je account en instellingen" : page === "lesson" ? "Zo werkt een typeles" : "Ontdek dit onderdeel"}</h2></div></div>
+          <p>{page === "dashboard" ? "Dit is je startpunt. Bekijk je resultaten, je leerroute en de snelkoppelingen. Klik nu zelf op een onderdeel in het menu links; dan krijg je daar meteen uitleg." : page === "lessons" ? "Hier staan je typelessen. Kies een les om de theorie te lezen en daarna de vijf oefeningen stap voor stap te maken." : page === "games" ? "Hier vind je Typteksten. Kies een tekst, oefen op je eigen tempo en bekijk je snelheid en nauwkeurigheid." : page === "pro" ? "Hier ontdek je XP, levels, badges, dagelijkse uitdagingen, foutenanalyse, persoonlijke records en je certificaatdoelen." : page === "progress" ? "Hier bekijk je je resultaten en voortgang, zodat je ziet wat je al hebt geoefend en waar je nog kunt groeien." : page === "fingers" ? "De kleurentoetsen tonen welke vinger bij welke toets hoort. Gebruik de legenda om de kleuren te leren." : page === "account" ? "Hier kun je inloggen of je account beheren. Bij Instellingen pas je onder andere de taal en toetsenbordindeling aan." : page === "lesson" ? "Lees eerst de theorie. Daarna maak je vijf oefeningen. De vingerbegeleiding kun je tijdens de les openklappen." : "Klik gerust verder in het menu om andere onderdelen te ontdekken."}</p>
+          <div className="tour-guide-footer"><span>Klik zelf rond op het platform. De uitleg verandert mee met de pagina.</span><button type="button" onClick={()=>{setTourActive(false);setTourStep(0);}}>Rondleiding beëindigen</button></div>
+        </section>}
         {page === "dashboard" && <><div className="welcome-row"><div><div className="eyebrow">VAN EERSTE TOETS TOT VLOT TYPEN</div><h1>Typ met vertrouwen<span>.</span></h1><p className="muted">Leer stap voor stap blind typen, bouw ritme op en volg je vooruitgang.</p></div><div className="date-chip">✦ JOUW TYPREIS</div></div>
           <section className="hero-card"><div className="hero-copy"><div className="hero-tag">JOUW VOLGENDE STAP BEGINT HIER</div><h2>Leer de techniek.<br/><em>Beheers het toetsenbord.</em></h2><p>Van de basisrij tot volledige teksten: oefen met duidelijke lessen, vijf opdrachten per les en gerichte feedback.</p><button className="primary-btn" onClick={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}>Verder oefenen <span>→</span></button></div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="keyboard-art">⌨</div><div className="float-chip chip-a">WPM <b>{stats.bestWpm}</b></div><div className="float-chip chip-b">ACCURACY <b>{stats.bestAccuracy}%</b></div></div></section>
           <div className="section-heading"><div><h2>Jouw leerresultaten</h2><p>Bekijk wat je al hebt bereikt en waar je naartoe werkt.</p></div><button className="text-btn" onClick={() => setPage("progress")}>Alle statistieken →</button></div>
@@ -842,19 +855,18 @@ export default function App() {
     </main>
     {tourOpen && <div className="tour-backdrop" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       <section className="tour-card">
-        <div className="tour-topline"><span>TYPE ACADEMY COLE · WELKOMST</span><button type="button" onClick={closeTour} aria-label="Rondleiding sluiten">×</button></div>
-        <div className="tour-progress-dots" aria-label={`Stap ${tourStep + 1} van ${tourSteps.length}`}>{tourSteps.map((step,index)=><span key={step.label} className={index<=tourStep?"done":""}/>)}</div>
-        <div className="tour-step-label">STAP {tourStep+1} VAN {tourSteps.length} · {tourSteps[tourStep].label.toUpperCase()}</div>
-        <div className="tour-illustration">{["✦","⌂","▤","Aa","✧","◷","⌨"][tourStep]}</div>
-        <h2 id="tour-title">{tourSteps[tourStep].title}</h2>
-        <p>{tourSteps[tourStep].text}</p>
+        <div className="tour-topline"><span>TYPE ACADEMY COLE · RONDLEIDING</span><button type="button" onClick={closeTour} aria-label="Rondleiding sluiten">×</button></div>
+        <div className="tour-illustration">🧭</div>
+        <div className="tour-step-label">ONTDEK HET PLATFORM</div>
+        <h2 id="tour-title">Kijk zelf eens rond!</h2>
+        <p>Welkom bij Type Academy. Tijdens deze rondleiding blijf jij zelf aan het roer: klik op de onderdelen in het menu en telkens verschijnt er uitleg over wat je daar kunt doen. Je kunt alles rustig bekijken en op elk moment stoppen.</p>
         <label className="tour-no-show">
           <input type="checkbox" checked={tourDoNotShowAgain} onChange={event=>setTourDoNotShowAgain(event.target.checked)} />
           <span>Toon dit niet meer</span>
         </label>
         <div className="tour-actions">
-          <button type="button" className="tour-skip" onClick={closeTour}>Rondleiding overslaan</button>
-          <div className="tour-nav">{tourStep>0&&<button type="button" className="tour-prev" onClick={()=>changeTourStep(tourStep-1)}>Vorige</button>}<button type="button" className="tour-next" onClick={()=>tourStep===tourSteps.length-1?closeTour():changeTourStep(tourStep+1)}>{tourStep===tourSteps.length-1?"Start met typen!":"Volgende →"}</button></div>
+          <button type="button" className="tour-skip" onClick={closeTour}>Overslaan</button>
+          <div className="tour-nav"><button type="button" className="tour-next" onClick={startTour}>Rondleiding starten →</button></div>
         </div>
       </section>
     </div>}
