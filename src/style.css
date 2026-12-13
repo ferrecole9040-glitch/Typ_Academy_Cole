@@ -361,3 +361,54 @@
 .lesson-theory-gate h2{margin:7px 0 9px;font-size:clamp(19px,2.4vw,25px)}
 .lesson-theory-gate p{max-width:560px;margin:0 auto;color:var(--muted,#aaa8bd);font-size:13px;line-height:1.75}
 .lesson-theory-gate .lesson-next-button{margin-top:20px}
+
+
+/* Duidelijke kleurcodering voor vingerbegeleiding */
+.finger-intro{display:flex;align-items:center;gap:16px;margin:-8px 0 16px;border-color:#514477;background:linear-gradient(110deg,#211b39,#17182b 65%,#142b35)}
+.finger-intro-icon{width:54px;height:54px;flex:0 0 54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#9c72ff,#35cdbb);font-size:27px}
+.finger-intro h3{font-size:15px;margin:0 0 6px}
+.finger-intro p{font-size:11px;line-height:1.65;color:#b8b4ca;margin:0}
+.finger-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.finger-panel-heading h3{font-size:16px;margin:4px 0 0}
+.finger-kicker{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#a99aff}
+.finger-layout-pill{font-size:9px;color:#d4c9ff;background:#30264b;border:1px solid #554477;padding:7px 10px;border-radius:20px}
+.finger-keyboard{padding:18px 4px 8px}
+.finger-keyboard-row-wrap{margin-bottom:13px}
+.finger-row-label{display:block;color:#88859e;font-size:9px;font-weight:700;margin:0 0 7px 8px}
+.finger-key-row{gap:5px}
+.finger-key{height:43px;min-width:0;flex:1;max-width:48px;border:1px solid currentColor;border-bottom-width:4px;border-radius:8px;font-size:12px;color:#fff;box-shadow:0 4px 0 #09091455;transition:transform .15s,filter .15s}
+.finger-key:hover{transform:translateY(-2px);filter:brightness(1.2)}
+.finger-key-row.indent{padding-left:17px}
+.finger-key-row.indent-more{padding-left:31px}
+.finger-lp{background:#713e91;border-color:#c17be9}
+.finger-lr{background:#a04472;border-color:#f18abb}
+.finger-lm{background:#b45b32;border-color:#ffad70}
+.finger-li{background:#9b8527;border-color:#f4d45e}
+.finger-ri{background:#287b62;border-color:#65e0b0}
+.finger-rm{background:#286d9b;border-color:#6bc4ff}
+.finger-rr{background:#454da4;border-color:#9da7ff}
+.finger-rp{background:#754bba;border-color:#c2a0ff}
+.finger-home-key{outline:2px solid #fff;outline-offset:2px}
+.finger-thumb-guide{width:180px;margin:21px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #c78c42;background:#3a2a19;border-radius:9px;color:#ffd18b}
+.finger-thumb-guide span{font-size:17px}
+.finger-thumb-guide b{font-size:10px}
+.finger-thumb-guide small{font-size:9px;color:#e8c99e}
+.finger-keyboard-note{font-size:10px;line-height:1.5;color:#a7a2b9;text-align:center;margin:15px 0 0}
+.finger-hand-label{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#9e98b5;padding:7px 0;border-bottom:1px solid var(--line)}
+.right-hand-label{margin-top:9px}
+.finger-color-list{display:grid;gap:0}
+.finger-color-item{min-height:48px;display:grid;grid-template-columns:13px minmax(110px,1fr) auto;align-items:center;gap:10px;border-bottom:1px solid #29263c;padding:6px 0}
+.finger-color-swatch{width:11px;height:30px;border-radius:7px}
+.finger-color-item b,.finger-color-item small{display:block}
+.finger-color-item b{font-size:10px;text-transform:capitalize}
+.finger-color-item small{font-size:9px;color:#9995ad;margin-top:3px}
+.finger-color-keys{font-size:10px;color:#d1cce0;text-align:right;max-width:115px;overflow-wrap:anywhere}
+.finger-thumb-card{display:flex;align-items:center;gap:11px;padding:12px;margin-top:10px;background:#352717;border:1px solid #8a6536;border-radius:10px}
+.finger-thumb-card>span{font-size:21px}
+.finger-thumb-card b,.finger-thumb-card small{display:block}
+.finger-thumb-card b{font-size:10px;color:#ffd18b}
+.finger-thumb-card small{font-size:9px;color:#d8bc91;margin-top:4px}
+.finger-posture-panel{margin-top:16px}
+.posture-emoji{font-size:25px}
+.posture-grid div{padding:12px;border:1px solid #302c45;border-radius:10px;background:#19182a}
+@media(max-width:720px){.finger-intro{align-items:flex-start;padding:15px}.finger-intro-icon{width:43px;height:43px;flex-basis:43px;font-size:22px}.finger-key{height:34px;font-size:9px;padding:0 2px}.finger-key-row{gap:3px}.finger-key-row.indent{padding-left:9px}.finger-key-row.indent-more{padding-left:16px}.finger-color-item{grid-template-columns:12px minmax(90px,1fr) auto;gap:7px}.finger-color-keys{font-size:9px;max-width:88px}}
