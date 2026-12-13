@@ -487,6 +487,14 @@ export default function App() {
     { title: "7. Account en instellingen", text: "Hier beheer je je account, taal en toetsenbordindeling. Je vindt bovenaan ook altijd de knop Rondleiding om deze uitleg opnieuw te starten.", page: "account", label: "Account" },
     { title: "Je bent klaar om te starten!", text: "Je hebt de belangrijkste onderdelen ontdekt. Je kunt nu zelf aan de slag. Veel succes bij Type Academy Cole!", page: "dashboard", label: "Klaar" }
   ];
+
+  // Keep the explanation in sync even when a user opens a section from a dashboard shortcut.
+  useEffect(() => {
+    if (!tourActive || tourStep === tourSteps.length - 1) return;
+    const stepIndex = tourSteps.findIndex((step,index) => index > 0 && index < tourSteps.length - 1 && step.page === page);
+    if (stepIndex > 0 && stepIndex !== tourStep) setTourStep(stepIndex);
+  }, [page, tourActive, tourStep]);
+
   function startTour() {
     setTourOpen(false);
     setTourActive(true);
