@@ -746,3 +746,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .lesson-common-mistake{background:#f7f1e7;border:1px solid #eadfc8;color:#70572e}
 .lesson-individual-goal strong,.lesson-common-mistake strong{font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .lesson-individual-goal span,.lesson-common-mistake span{font-size:13px}
+
+
+/* Keuze om de welkomsttour niet opnieuw te tonen */
+.tour-no-show{display:flex;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border:1px solid #d7c18a55;border-radius:12px;background:#d7c18a12;color:#f6f3e9;font-size:12px;font-weight:700;cursor:pointer}
+.tour-no-show input{width:17px;height:17px;accent-color:#d7c18a;cursor:pointer}
