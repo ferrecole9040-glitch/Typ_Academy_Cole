@@ -272,6 +272,10 @@ export default function App() {
           setAuthMessage("Er bestaat al een account met dit e-mailadres. Kies Inloggen.");
         } else if (/password should be at least/i.test(message)) {
           setAuthMessage("Je wachtwoord is te kort. Gebruik een langer wachtwoord.");
+        } else if (/over_email_send_rate_limit|email rate limit exceeded|too many requests/i.test(message)) {
+          setAuthMessage("Er zijn te veel bevestigingsmails aangevraagd. Wacht even voordat je opnieuw registreert of een bevestigingsmail aanvraagt.");
+        } else if (/email not confirmed/i.test(message)) {
+          setAuthMessage("Bevestig eerst je e-mailadres via de e-mail van Type Academy Cole. Kijk ook in je spammap.");
         } else {
           setAuthMessage(message);
         }
