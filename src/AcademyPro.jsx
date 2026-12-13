@@ -60,19 +60,18 @@ export default function AcademyPro({ stats, lessons, user, onStartLesson }) {
 export function recordTypingErrors(storageKey, target, typed) {
   if (!target || !typed) return;
   const key="tac-pro-"+storageKey;
-  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0},claimed:[]});
+  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0,accuracy:0},claimed:[]});
   const errors={...data.errors};
   for(let i=0;i<Math.min(target.length,typed.length);i++) if(target[i]!==typed[i]) { const c=target[i]; errors[c]=(errors[c]||0)+1; }
-  localStorage.setItem(key,JSON.stringify({...data,errors,daily:{date:todayKey(),attempts:(data.daily?.date===todayKey()?data.daily.attempts:0)+1,lessons:(data.daily?.date===todayKey()?data.daily.lessons:0),accuracy:Math.max(data.daily?.date===todayKey()?(data.daily.accuracy||0):0,accuracy)}}));
+  localStorage.setItem(key,JSON.stringify({...data,errors}));
 }
 export function recordCompletedLesson(storageKey) {
   const key="tac-pro-"+storageKey;
-  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0},claimed:[]});
+  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0,accuracy:0},claimed:[]});
   localStorage.setItem(key,JSON.stringify({...data,daily:{date:todayKey(),attempts:data.daily?.date===todayKey()?data.daily.attempts:0,lessons:(data.daily?.date===todayKey()?data.daily.lessons:0)+1,accuracy:data.daily?.date===todayKey()?(data.daily.accuracy||0):0}}));
 }
-
 export function recordTypingAttempt(storageKey, accuracy=0) {
   const key="tac-pro-"+storageKey;
-  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0},claimed:[]});
+  const data=readStore(key,{errors:{},bests:[],daily:{date:todayKey(),attempts:0,lessons:0,accuracy:0},claimed:[]});
   localStorage.setItem(key,JSON.stringify({...data,daily:{date:todayKey(),attempts:(data.daily?.date===todayKey()?data.daily.attempts:0)+1,lessons:data.daily?.date===todayKey()?data.daily.lessons:0,accuracy:Math.max(data.daily?.date===todayKey()?(data.daily.accuracy||0):0,accuracy)}}));
 }
