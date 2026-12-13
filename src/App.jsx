@@ -227,6 +227,7 @@ export default function App() {
   const [settingsMessage, setSettingsMessage] = useState("");
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
+  const [tourDoNotShowAgain, setTourDoNotShowAgain] = useState(false);
   const [proNotice, setProNotice] = useState(() => localStorage.getItem("tac-pro-notice-seen") !== new Date().toLocaleDateString("en-CA"));
   const t = (key) => uiText[language]?.[key] || uiText.nl[key] || key;
   const [lesson, setLesson] = useState(lessons[0]);
@@ -274,18 +275,17 @@ export default function App() {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user || null);
-      if (event === "SIGNED_IN" && session?.user) {
-        const pendingEmail = localStorage.getItem("tac-tour-pending-email");
-        const completed = localStorage.getItem("tac-tour-completed-" + session.user.id);
-        if (pendingEmail && pendingEmail === session.user.email?.toLowerCase() && !completed) {
-          localStorage.removeItem("tac-tour-pending-email");
-          setTourStep(0);
-          setTourOpen(true);
-          setPage("dashboard");
-        }
-      }
     });
     return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (localStorage.getItem("tac-tour-never-show") !== "1") {
+      setTourStep(0);
+      setTourDoNotShowAgain(false);
+      setTourOpen(true);
+      setPage("dashboard");
+    }
   }, []);
 
   useEffect(() => {
@@ -476,7 +476,7 @@ export default function App() {
     { title: "Je bent klaar om te starten!", text: "Dat was de rondleiding. Je kunt alles later terugvinden via het menu. Veel plezier en succes bij Type Academy Cole!", page: "dashboard", label: "Klaar" }
   ];
   function closeTour() {
-    if (user?.id) localStorage.setItem("tac-tour-completed-" + user.id, "1");
+    if (tourDoNotShowAgain) localStorage.setItem("tac-tour-never-show", "1");
     setTourOpen(false);
     setTourStep(0);
     setPage("dashboard");
@@ -815,7 +815,7 @@ export default function App() {
         {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn auth-submit" disabled={authLoading||!supabase}>{authLoading?"Even geduld...":authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">{supabaseConfigError} {supabaseUrl&&!validSupabaseUrl?"Ga in Supabase naar Project Settings → API en kopieer de Project URL.": "Controleer in GitHub bij Settings → Secrets and variables → Actions of VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY juist zijn ingevuld."}</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><p className="settings-note">Je kunt deze keuzes later altijd opnieuw aanpassen. De vingerbegeleiding gebruikt de gekozen toetsenbordindeling.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
       </div>
     </main>
-    {tourOpen && user && <div className="tour-backdrop" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    {tourOpen && <div className="tour-backdrop" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       <section className="tour-card">
         <div className="tour-topline"><span>TYPE ACADEMY COLE · WELKOMST</span><button type="button" onClick={closeTour} aria-label="Rondleiding sluiten">×</button></div>
         <div className="tour-progress-dots" aria-label={`Stap ${tourStep + 1} van ${tourSteps.length}`}>{tourSteps.map((step,index)=><span key={step.label} className={index<=tourStep?"done":""}/>)}</div>
@@ -823,6 +823,10 @@ export default function App() {
         <div className="tour-illustration">{["✦","⌂","▤","Aa","✧","◷","⌨"][tourStep]}</div>
         <h2 id="tour-title">{tourSteps[tourStep].title}</h2>
         <p>{tourSteps[tourStep].text}</p>
+        <label className="tour-no-show">
+          <input type="checkbox" checked={tourDoNotShowAgain} onChange={event=>setTourDoNotShowAgain(event.target.checked)} />
+          <span>Toon dit niet meer</span>
+        </label>
         <div className="tour-actions">
           <button type="button" className="tour-skip" onClick={closeTour}>Rondleiding overslaan</button>
           <div className="tour-nav">{tourStep>0&&<button type="button" className="tour-prev" onClick={()=>changeTourStep(tourStep-1)}>Vorige</button>}<button type="button" className="tour-next" onClick={()=>tourStep===tourSteps.length-1?closeTour():changeTourStep(tourStep+1)}>{tourStep===tourSteps.length-1?"Start met typen!":"Volgende →"}</button></div>
