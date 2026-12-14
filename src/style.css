@@ -951,3 +951,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .lesson-finger-reference-content .computer-shell{overflow-x:auto}
   .lesson-finger-reference-content .computer-keyboard-body{zoom:1}
 }
+
+
+/* TYPE ACADEMY COLE — professionele, consistente lespresentatie */
+.lesson-theory-panel,.lesson-overview,.lesson-finger-reference,.lesson-exercise-card{border-radius:18px}
+.lesson-theory-panel{padding:clamp(20px,3vw,30px);box-shadow:0 10px 28px rgba(32,56,44,.055)}
+.lesson-theory-panel>p{max-width:900px;font-size:15px;line-height:1.9;color:#43594a}
+.lesson-section-label{margin-bottom:18px}
+.lesson-section-label>span{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#1f4934;color:#f4e8c7;font-size:13px;font-weight:900}
+.lesson-individual-goal{margin:20px 0;padding:17px 18px;border-radius:13px}
+.lesson-individual-goal strong,.lesson-common-mistake strong{font-size:10px;letter-spacing:.09em}
+.lesson-outcomes{display:grid;gap:10px;margin:18px 0;padding:18px 19px;border:1px solid #dfe6dc;border-radius:14px;background:linear-gradient(145deg,#f9faf5,#f1f4ec)}
+.lesson-outcomes-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:3px}
+.lesson-outcomes-heading>span{font-size:9px;font-weight:900;letter-spacing:.13em;color:#8b7442}
+.lesson-outcomes-heading>b{font-size:15px;color:#294435}
+.lesson-outcome{display:flex;align-items:flex-start;gap:11px;color:#536456;font-size:12px;line-height:1.6}
+.lesson-outcome i{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#e4ebdf;color:#315d3e;font-size:9px;font-style:normal;font-weight:900}
+.lesson-common-mistake{margin:14px 0;padding:15px 17px}
+.lesson-theory-tip{padding:16px 18px;border-radius:13px;line-height:1.7}
+.lesson-overview{padding:22px}
+.lesson-overview-top h2{font-size:21px;letter-spacing:-.02em}
+.lesson-stepper{gap:9px}
+.lesson-step{min-height:91px;padding:13px;border-radius:13px}
+.lesson-step-name{font-weight:800;line-height:1.4}
+.lesson-step small{line-height:1.4}
+.lesson-progress-line{height:8px;border-radius:20px}
+.lesson-exercise-card{padding:clamp(18px,3vw,28px);border:1px solid #dfe5d9;background:#fffdf7;box-shadow:0 12px 30px rgba(32,56,44,.07)}
+.lesson-exercise-card-head{padding-bottom:18px;border-bottom:1px solid #e8ebe3}
+.lesson-exercise-card-head h2{margin:7px 0 8px;font-size:clamp(20px,2.4vw,27px);letter-spacing:-.025em;color:#203b2c}
+.lesson-exercise-card-head p{max-width:850px;font-size:13px;line-height:1.75;color:#657466}
+.lesson-focus-line{display:inline-flex;margin-top:10px;padding:8px 11px;border:1px solid #e8dfc7;border-radius:9px;background:#f7f3e8;color:#725e35;font-size:10px;font-weight:800}
+.lesson-exercise-meta{display:flex;justify-content:space-between;gap:12px;margin:17px 0 8px;color:#7a877a;font-size:10px;font-weight:800;letter-spacing:.06em}
+.lesson-character-progress{height:6px;border-radius:20px;background:#e9ece5;overflow:hidden}
+.lesson-character-progress>div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#315d3e,#b79b5e);transition:width .2s ease}
+.typing-text.lesson-typing-text{margin:18px 0;padding:clamp(17px,3vw,25px);border-radius:13px;font-size:clamp(17px,2vw,21px);line-height:2;letter-spacing:.015em}
+.typing-input{min-height:54px;padding:14px 16px;border-radius:11px;font-size:15px}
+.lesson-input-help{margin-top:9px;color:#778477;font-size:11px}
+.lesson-completion-panel{margin-top:22px;padding:20px;border:1px solid #dce7d8;border-radius:15px;background:linear-gradient(145deg,#f5f8f1,#edf3e9)}
+.lesson-completion-title strong{font-size:16px;color:#244a32}
+.lesson-completion-title p{font-size:12px;color:#657466}
+.lesson-completion-panel .result-stats{margin:16px 0}
+.lesson-next-button{min-height:46px;padding:12px 18px}
+.lesson-theory-gate{padding:26px;border-radius:16px}
+.lesson-theory-gate h2{font-size:21px;color:#203b2c}
+.lesson-theory-gate p{max-width:720px;line-height:1.75}
+.lesson-finger-reference{padding:22px}
+.lesson-finger-reference-head h2{font-size:20px;color:#203b2c}
+.lesson-finger-reference-head p{line-height:1.65}
+@media(max-width:700px){.lesson-outcomes{padding:15px}.lesson-step{min-height:76px}.lesson-exercise-meta{font-size:9px}.lesson-completion-panel{padding:15px}}
