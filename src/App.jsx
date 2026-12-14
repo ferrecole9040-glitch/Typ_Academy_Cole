@@ -199,10 +199,10 @@ const computerDescriptions = {
   thinkpad:"Compact ThinkPad-laptoptoetsenbord met Fn/Ctrl-indeling en geïntegreerde navigatietoetsen."
 };
 const keyboardMaps = {
-  "AZERTY (Belgisch)": { top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
-  "AZERTY (Frans)": { top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
-  "QWERTY": { top: ["Q","W","E","R","T","Y","U","I","O","P"], home: ["A","S","D","F","G","H","J","K","L",";"], bottom: ["Z","X","C","V","B","N","M",",",".","/"] },
-  "QWERTZ (Duits)": { top: ["Q","W","E","R","T","Z","U","I","O","P"], home: ["A","S","D","F","G","H","J","K","L","Ö"], bottom: ["Y","X","C","V","B","N","M",",",".","-"] }
+  "AZERTY (Belgisch)": { number:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"], top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
+  "AZERTY (Frans)": { number:["²","&","é",'"',"'","(","-","è","_","ç","à",")","=","+","Backspace"], top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
+  "QWERTY": { number:["`","1","2","3","4","5","6","7","8","9","0","-","=","\\","Backspace"], top: ["Q","W","E","R","T","Y","U","I","O","P"], home: ["A","S","D","F","G","H","J","K","L",";"], bottom: ["Z","X","C","V","B","N","M",",",".","/"] },
+  "QWERTZ (Duits)": { number:["°","1","2","3","4","5","6","7","8","9","0","ß","´","=","Backspace"], top: ["Q","W","E","R","T","Z","U","I","O","P"], home: ["A","S","D","F","G","H","J","K","L","Ö"], bottom: ["Y","X","C","V","B","N","M",",",".","-"] }
 };
 const uiText = {
   nl: { dashboard:"Dashboard", lessons:"Typelessen", fingers:"Vingerbegeleiding", games:"Typteksten", progress:"Mijn voortgang", account:"Instellingen", settingsTitle:"Instellingen", settingsDesc:"Pas de taal en toetsenbordindeling aan. Je keuze wordt aan je account gekoppeld.", language:"Taal van de website", keyboard:"Toetsenbordindeling", save:"Instellingen opslaan", saved:"Je instellingen zijn opgeslagen.", loginKeyboard:"Kies je toetsenbordindeling", loginLanguage:"Kies de taal van de website" },
@@ -924,7 +924,7 @@ function KeyboardPreview({layout,model}) {
   const laptop=model==="hp-laptop"||model==="thinkpad";
   const modifier=model==="thinkpad"?["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt","PrtSc","Ctrl"]:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"];
   const rows=[
-    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
+    {label:"Cijferrij",keys:keys.number||["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
     {label:"Bovenste rij",keys:["Tab",...keys.top,"^","¨","Enter"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp"]},
     {label:"Basisrij",keys:["Caps",...keys.home,"ù","*","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
     {label:"Onderste rij",keys:["Shift","<",...keys.bottom,"Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]}
