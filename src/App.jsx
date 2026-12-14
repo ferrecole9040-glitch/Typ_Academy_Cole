@@ -158,7 +158,7 @@ function buildLessonExercises(item) {
     ? [...sentences.slice(0,Math.min(3,sentences.length)),...sentences.slice(0,Math.min(2,sentences.length))].join(" ")
     : (clean+" "+clean).trim();
   const challenge=sentences.length>1 ? [...sentences].reverse().join(" ") : [...tokens].reverse().join(" ");
-  const repeatPattern=(firstWords.length?firstWords:["typ","rustig"]).join(" · ");
+  const repeatPattern=(firstWords.length?firstWords:["typ","rustig"]).join(" ");
   const focus=item.focus||"Nauwkeurige vingerbewegingen en een gelijkmatig ritme.";
   return [
     {title:"Techniek activeren",kind:"Gerichte start",instruction:"Start gecontroleerd. Gebruik de juiste vingers, houd je handen ontspannen en keer na elke beweging terug naar je basispositie.",focus:item.goal||focus,text:Array(3).fill(repeatPattern).join("   ")},
