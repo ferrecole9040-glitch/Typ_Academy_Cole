@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilot Simulator 3D</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#071321;color:#fff}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.brand,.panel{background:#071827c9;border:1px solid #ffffff26;backdrop-filter:blur(12px);border-radius:16px;padding:12px 16px;box-shadow:0 12px 36px #0005}.brand b{font-size:15px;letter-spacing:2px}.brand small{display:block;color:#9eb8ca;font-size:10px;letter-spacing:2px;margin-top:3px}.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.stat{min-width:82px}.stat span{display:block;color:#91adbf;font-size:10px;text-transform:uppercase;letter-spacing:1.2px}.stat strong{font-size:19px;font-variant-numeric:tabular-nums}.bottom{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;gap:12px}.help{max-width:390px;color:#c2d4df;font-size:12px;line-height:1.7}.help kbd{background:#ffffff18;border:1px solid #ffffff35;border-radius:5px;padding:2px 6px;color:white}.mission{font-size:12px;color:#b8d3e2}.mission b{display:block;color:#fff;font-size:15px;margin-bottom:4px}.bar{height:6px;background:#ffffff25;border-radius:10px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;width:0;background:#59d5ff;transition:width .15s}.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,520px);pointer-events:auto;background:#061827e8;border:1px solid #ffffff2b;border-radius:24px;padding:30px;box-shadow:0 25px 90px #0009}.center h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;letter-spacing:-1.5px}.center p{color:#b5cbd8;line-height:1.6}.btn{border:0;border-radius:12px;padding:14px 24px;font-weight:800;font-size:14px;color:#062033;background:linear-gradient(120deg,#7ce3ff,#b2f6d5);cursor:pointer}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.hidden{display:none}.tag{display:inline-block;border:1px solid #7ce3ff66;color:#8ce5ff;border-radius:30px;padding:6px 11px;font-size:10px;letter-spacing:1.6px;margin-bottom:13px}.notice{position:absolute;top:95px;left:50%;transform:translateX(-50%);background:#071827bb;border:1px solid #ffffff22;padding:8px 14px;border-radius:30px;color:#d4e6f0;font-size:12px;white-space:nowrap}.reticle{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);opacity:.5}.reticle:before,.reticle:after{content:"";position:absolute;background:#fff}.reticle:before{width:1px;height:28px;left:13px}.reticle:after{height:1px;width:28px;top:13px}
+@media(max-width:650px){.top{top:9px;left:9px;right:9px}.brand{padding:9px 11px}.stats{gap:5px}.stat{min-width:60px;padding:8px}.stat strong{font-size:15px}.bottom{left:9px;right:9px;bottom:9px}.help{font-size:10px;max-width:240px}.mission{display:none}.notice{top:76px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top">
+  <div class="brand"><b>✈ PILOT SIMULATOR</b><small>3D FLIGHT EXPERIENCE</small></div>
+  <div class="stats">
+   <div class="panel stat"><span>Snelheid</span><strong id="speed">0</strong> <small>km/u</small></div>
+   <div class="panel stat"><span>Hoogte</span><strong id="alt">0</strong> <small>m</small></div>
+   <div class="panel stat"><span>Richting</span><strong id="heading">000°</strong></div>
+  </div>
+ </div>
+ <div class="notice" id="status">Klaar voor vertrek · baan 09</div>
+ <div class="reticle"></div>
+ <div class="bottom">
+  <div class="panel help"><b>BESTURING</b><br><kbd>W</kbd>/<kbd>↑</kbd> neus omlaag · <kbd>S</kbd>/<kbd>↓</kbd> neus omhoog<br><kbd>A</kbd>/<kbd>D</kbd> rollen · <kbd>←</kbd>/<kbd>→</kbd> draaien<br><kbd>Shift</kbd> gas geven · <kbd>Ctrl</kbd> gas verminderen · <kbd>Spatie</kbd> remmen</div>
+  <div class="panel mission"><b id="missionTitle">VRIJE VLUCHT</b><span id="missionText">Stijg op en verken de eilanden.</span><div class="bar"><i id="progress"></i></div></div>
+ </div>
+ <div class="center" id="start">
+  <div class="tag">FLIGHT SCHOOL · 3D SIMULATOR</div>
+  <h1>Jouw cockpit.<br>Jouw avontuur.</h1>
+  <p>Stap in een sportvliegtuig, start op de luchthaven en vlieg boven een uitgestrekte eilandwereld. Oefen je besturing en ontdek de lucht.</p>
+  <button class="btn" id="startBtn">START MOTOR &nbsp; →</button>
+  <p style="font-size:11px;margin-bottom:0">Tip: gebruik bij voorkeur een computer met toetsenbord.</p>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c9ed);scene.fog=new THREE.Fog(0x9bcde8,450,2600);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,5000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf3ff,0x55704b,2));
+const sun=new THREE.DirectionalLight(0xfff1d2,2.4);sun.position.set(-500,800,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-500;sun.shadow.camera.right=500;sun.shadow.camera.top=500;sun.shadow.camera.bottom=-500;scene.add(sun);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshStandardMaterial({color:0x2389b5,roughness:.48,metalness:.12}));water.rotation.x=-Math.PI/2;water.position.y=-24;scene.add(water);
+const landMat=new THREE.MeshStandardMaterial({color:0x5c9b60,roughness:1});
+function island(x,z,sx,sz){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(1,1.15,20,48),landMat);base.scale.set(sx,1,sz);base.position.y=-12;base.receiveShadow=true;g.add(base);const top=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:0x75b96b,roughness:1}));top.rotation.x=-Math.PI/2;top.scale.set(sx,sz,1);top.position.y=-1.9;g.add(top);for(let i=0;i<18;i++){const tree=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*2,12+Math.random()*9,7),new THREE.MeshStandardMaterial({color:i%2?0x28664a:0x397d50}));const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.82;tree.position.set(Math.cos(a)*sx*r,5,Math.sin(a)*sz*r);tree.castShadow=true;g.add(tree)}g.position.set(x,0,z);scene.add(g)}
+island(0,0,180,230);island(410,-300,115,145);island(-480,-650,160,110);island(620,560,190,130);island(-650,430,105,155);
+const runway=new THREE.Group();const asphalt=new THREE.Mesh(new THREE.BoxGeometry(28,.7,430),new THREE.MeshStandardMaterial({color:0x303b43,roughness:.9}));asphalt.position.set(0,0,0);asphalt.receiveShadow=true;runway.add(asphalt);for(let z=-190;z<200;z+=34){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1,.15,18),new THREE.MeshBasicMaterial({color:0xffffff}));stripe.position.set(0,.42,z);runway.add(stripe)}for(const x of [-15,15]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.8,.2,430),new THREE.MeshBasicMaterial({color:0xffffff}));edge.position.set(x,.45,0);runway.add(edge)}runway.position.set(0,-1.3,0);scene.add(runway);
+function building(x,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.85}));m.position.set(x,h/2-1,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+2,2,d+2),new THREE.MeshStandardMaterial({color:0x52616b}));roof.position.set(x,h,z);scene.add(roof)}
+building(75,-90,65,20,48,0xd9e1e2);building(-80,-120,48,13,38,0xe8e1cd);building(68,100,36,11,30,0xc4d8df);
+const plane=new THREE.Group();const white=new THREE.MeshStandardMaterial({color:0xe9f0f3,metalness:.35,roughness:.35});const blue=new THREE.MeshStandardMaterial({color:0x1688c9,metalness:.25,roughness:.4});const glass=new THREE.MeshStandardMaterial({color:0x173b55,metalness:.55,roughness:.15});
+function box(parent,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+box(plane,new THREE.CylinderGeometry(2.2,2.8,18,16),white,0,0,0).rotation.x=Math.PI/2;
+const nose=box(plane,new THREE.ConeGeometry(2.2,8,16),blue,0,0,-13);nose.rotation.x=-Math.PI/2;
+box(plane,new THREE.BoxGeometry(34,.65,5),blue,0,0,0);
+box(plane,new THREE.BoxGeometry(11,.45,4),blue,0,1.4,8);
+box(plane,new THREE.BoxGeometry(1,4,5),blue,0,2,8);
+const cockpit=box(plane,new THREE.SphereGeometry(3.2,18,12),glass,0,2.5,-2);cockpit.scale.set(1,0.65,1.8);
+for(const x of [-1,1]){const strut=box(plane,new THREE.BoxGeometry(.25,3,1),white,x*7,-1,0);strut.rotation.z=x*.12}
+const prop=box(plane,new THREE.BoxGeometry(.6,13,.5),white,0,0,-18);
+plane.position.set(0,3,130);scene.add(plane);
+const clouds=[];for(let i=0;i<32;i++){const c=new THREE.Group();for(let j=0;j<5;j++){const p=new THREE.Mesh(new THREE.SphereGeometry(12+Math.random()*10,12,10),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));p.position.set((Math.random()-.5)*35,Math.random()*10,(Math.random()-.5)*25);c.add(p)}c.position.set((Math.random()-.5)*1900,100+Math.random()*180,(Math.random()-.5)*1900);scene.add(c);clouds.push(c)}
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let started=false,speed=0,altitude=3,heading=0,pitch=0,roll=0,throttle=0.35,mission=0;const start=document.getElementById('start');document.getElementById('startBtn').onclick=()=>{started=true;start.classList.add('hidden');document.getElementById('status').textContent='Motor gestart · geef gas om op te stijgen'};
+const clock=new THREE.Clock();const v=new THREE.Vector3();const up=new THREE.Vector3(0,1,0);const tmp=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+if(started){
+ if(keys['shift'])throttle=Math.min(1,throttle+dt*.32);if(keys['control'])throttle=Math.max(0,throttle-dt*.32);
+ speed+=(throttle*155-speed)*dt*.22;if(keys[' '])speed=Math.max(0,speed-dt*90);
+ const airborne=plane.position.y>5;
+ const steer=airborne?1:.45;
+ if(keys['a']||keys['arrowleft']){heading+=dt*.75*steer;roll=Math.min(.65,roll+dt*1.5)}else if(keys['d']||keys['arrowright']){heading-=dt*.75*steer;roll=Math.max(-.65,roll-dt*1.5)}else roll*=Math.pow(.08,dt);
+ if(keys['w']||keys['arrowup'])pitch=Math.max(-.42,pitch-dt*.55);if(keys['s']||keys['arrowdown'])pitch=Math.min(.42,pitch+dt*.55);
+ pitch*=Math.pow(.8,dt);
+ const takeoff=plane.position.y>5||speed>72;
+ const climb=(takeoff?Math.sin(pitch)*speed*.13+(speed>78?.9:0):0)-Math.max(0,pitch)*speed*.015;
+ plane.position.y=Math.max(1.8,plane.position.y+climb*dt);
+ const dir=new THREE.Vector3(Math.sin(heading),0,-Math.cos(heading));plane.position.addScaledVector(dir,speed*dt*.36);
+ plane.rotation.set(pitch,heading,roll,'YXZ');
+ prop.rotation.z+=dt*(speed*.65+12);
+ altitude=Math.max(0,Math.round((plane.position.y+24)*3.2));
+ const kmh=Math.round(speed*2.7);document.getElementById('speed').textContent=kmh;document.getElementById('alt').textContent=altitude;document.getElementById('heading').textContent=String((Math.round((heading*180/Math.PI+360)%360))).padStart(3,'0')+'°';
+ if(plane.position.y>9)document.getElementById('status').textContent='In de lucht · geniet van je vlucht';else if(speed>45)document.getElementById('status').textContent='Versnellen · opstijgen';else document.getElementById('status').textContent='Startbaan 09 · geef gas met Shift';
+ const target=plane.position.clone().add(new THREE.Vector3(0,4,0));const behind=dir.clone().multiplyScalar(-34).add(new THREE.Vector3(0,13,0));camera.position.lerp(target.clone().add(behind),1-Math.pow(.001,dt));camera.lookAt(target.clone().add(dir.multiplyScalar(18)));
+}else{camera.position.set(0,55,215);camera.lookAt(0,0,0)}
+ clouds.forEach(c=>{c.position.x+=dt*2;if(c.position.x>1100)c.position.x=-1100});
+ renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
