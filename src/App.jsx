@@ -145,27 +145,81 @@ const lessonUpgrades = {
   117:{title:"Professionele eindproef: nauwkeurig en efficiënt",goal:"Alle geleerde vaardigheden zelfstandig toepassen in een volledige eindopdracht.",explain:"Je sluit de reeks af door snelheid, nauwkeurigheid, techniek en comfort samen te gebruiken. Lees vooruit, kies een passend tempo en controleer de volledige tekst. Efficiënt typen betekent vooral dat je betrouwbaar en ontspannen werkt.",mistake:"Alleen snelheid nastreven en het belang van comfort en nauwkeurigheid vergeten.",focus:"Zelfstandige eindprestatie en reflectie."},
 };
 const baseLessons = [...starterLessons, ...extraLessons];
-const lessons = baseLessons.map(lesson => ({...lesson,...(lessonUpgrades[lesson.id]||{})}));
+function buildFallbackLessonProfile(lesson) {
+  const title = lesson.title.replace(/\s*·\s*Deel\s+\d+$/, "");
+  const sample = (lesson.text || "").replace(/\s+/g, " ").trim();
+  return {
+    goal: "De vaardigheid uit “" + title + "” nauwkeurig toepassen in de aangeboden oefentekst.",
+    explain: lesson.explain || "In deze les staat “" + title + "” centraal. Werk vanuit een ontspannen houding, gebruik de juiste vingers en houd je blik op het scherm. Lees de opdracht eerst kort door en typ daarna in een gelijkmatig tempo. Controleer na afloop de lettervolgorde, spaties en leestekens.",
+    mistake: "De tekst op snelheid willen afwerken en daardoor letters, spaties of leestekens overslaan.",
+    focus: "Nauwkeurige uitvoering van “" + title + "”, met aandacht voor een stabiele vingerkeuze en een gelijkmatig ritme."
+  };
+}
+const lessons = baseLessons.map(lesson => ({
+  ...lesson,
+  ...(lessonUpgrades[lesson.id] || buildFallbackLessonProfile(lesson))
+}));
 
 function buildLessonExercises(item) {
-  const clean=(item.text||"").replace(/\\s+/g," ").trim();
-  const tokens=clean.match(/[\\p{L}\\p{N}]+(?:['’][\\p{L}]+)?/gu)||["typen","oefenen","leren"];
-  const unique=[...new Set(tokens.map(word=>word.toLowerCase()))];
-  const sentences=clean.split(/(?<=[.!?])\\s+/).filter(Boolean);
-  const firstWords=tokens.slice(0,Math.min(5,tokens.length));
-  const wordDrill=[...unique.slice(0,12),...unique.slice(0,Math.min(6,unique.length))].join(" ");
-  const sentenceDrill=sentences.length>1
-    ? [...sentences.slice(0,Math.min(3,sentences.length)),...sentences.slice(0,Math.min(2,sentences.length))].join(" ")
-    : (clean+" "+clean).trim();
-  const challenge=sentences.length>1 ? [...sentences].reverse().join(" ") : [...tokens].reverse().join(" ");
-  const repeatPattern=(firstWords.length?firstWords:["typ","rustig"]).join(" ");
-  const focus=item.focus||"Nauwkeurige vingerbewegingen en een gelijkmatig ritme.";
+  const clean = (item.text || "").replace(/\s+/g, " ").trim();
+  const tokens = clean.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) || ["typen", "oefenen", "leren"];
+  const unique = [...new Set(tokens.map(word => word.toLocaleLowerCase("nl")))];
+  const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const firstWords = tokens.slice(0, Math.min(5, tokens.length));
+  const shortPattern = firstWords.join(" ");
+  const wordDrill = [...unique.slice(0, 10), ...unique.slice(0, 5)].join(" ");
+  const sentenceDrill = sentences.length > 1
+    ? [...sentences.slice(0, Math.min(3, sentences.length)), ...sentences.slice(0, Math.min(2, sentences.length))].join(" ")
+    : [clean, clean].filter(Boolean).join(" ");
+  const sourceText = clean || "Typ rustig en nauwkeurig.";
+  const advanced = ["Gevorderd", "Amateur", "Intermediate", "Advanced", "Expert", "Professional"].includes(item.level || "");
   return [
-    {title:"Techniek activeren",kind:"Gerichte start",instruction:"Start gecontroleerd. Gebruik de juiste vingers, houd je handen ontspannen en keer na elke beweging terug naar je basispositie.",focus:item.goal||focus,text:Array(3).fill(repeatPattern).join("   ")},
-    {title:"Woordcontrole",kind:"Woordtraining",instruction:"Typ elk woord volledig. Let op de lettervolgorde, de overgangen tussen vingers en de spaties tussen woorden.",focus:"Correcte woordvormen en stabiele vingerkeuze.",text:wordDrill},
-    {title:"Ritme en samenhang",kind:"Zinstraining",instruction:"Lees de zin kort vooruit. Typ in woordgroepen en behoud een gelijkmatig tempo, ook bij leestekens.",focus:"Vloeiende overgangen, spaties en interpunctie.",text:sentenceDrill},
-    {title:"Toepassing in context",kind:"Praktijkopdracht",instruction:"Pas de techniek zelfstandig toe in de volledige tekst. Geef nauwkeurigheid voorrang op snelheid en herstel rustig na een fout.",focus:"Toepassen van het lesdoel in doorlopende tekst.",text:clean},
-    {title:"Beheersingsproef",kind:"Eindopdracht",instruction:"Voer de eindopdracht zelfstandig uit. Behoud je techniek tot de laatste letter en controleer je nauwkeurigheid achteraf.",focus:"Aantonen dat je het lesdoel beheerst.",text:challenge}
+    {
+      title: "Techniek activeren",
+      kind: "Gerichte start",
+      instruction: "Lees het patroon eerst. Typ het daarna drie keer rustig achter elkaar. Gebruik de toegewezen vingers en keer na iedere aanslag terug naar een ontspannen uitgangspositie.",
+      focus: item.focus || "Vingerplaatsing, aanslagcontrole en een stabiele basispositie.",
+      text: Array(3).fill(shortPattern || "typ rustig").join(" ")
+    },
+    {
+      title: "Woordcontrole",
+      kind: "Gerichte woordtraining",
+      instruction: "Typ de woorden in de aangegeven volgorde. Let op iedere letter, maak tussen woorden één spatie en herstel een fout voordat je verdergaat.",
+      focus: "Correcte lettervolgorde, woordherkenning en spatiegebruik.",
+      text: wordDrill || sourceText
+    },
+    {
+      title: "Ritme en samenhang",
+      kind: "Zinstraining",
+      instruction: "Lees de volledige zin of zinnen vooraf. Typ in korte woordgroepen en houd het tempo gelijk. Laat leestekens en hoofdletters niet weg.",
+      focus: "Vloeiende overgangen, leestekens en gelijkmatige aanslagen.",
+      text: sentenceDrill || sourceText
+    },
+    {
+      title: "Toepassing in context",
+      kind: "Praktijkopdracht",
+      instruction: "Pas de techniek toe in de volledige lesopdracht. Kijk naar het scherm, houd je handen ontspannen en geef nauwkeurigheid voorrang op snelheid.",
+      focus: item.goal || "De lesvaardigheid zelfstandig toepassen in doorlopende tekst.",
+      text: sourceText
+    },
+    {
+      title: "Beheersingsproef",
+      kind: "Zelfstandige eindopdracht",
+      instruction: advanced
+        ? "Voer de volledige opdracht zelfstandig uit. Behoud je techniek bij langere of complexere combinaties en controleer na afloop je nauwkeurigheid."
+        : "Voer de opdracht zelfstandig uit zonder de eerdere oefenstappen te bekijken. Behoud je vingertechniek en controleer na afloop je nauwkeurigheid.",
+      focus: "Zelfstandig aantonen dat je het centrale leerdoel beheerst.",
+      text: sourceText
+    }
+  ];
+}
+
+function buildLessonOutcomes(item) {
+  const focus = item.focus || "een stabiele vingertechniek";
+  return [
+    item.goal || "De techniek van “" + item.title + "” correct uitvoeren.",
+    "Het aandachtspunt toepassen: " + focus.charAt(0).toLowerCase() + focus.slice(1),
+    "Een gelijkmatig tempo behouden en de nauwkeurigheid achteraf beoordelen."
   ];
 }
 
@@ -282,6 +336,7 @@ export default function App() {
   const isGame = page === "catcher" || page === "race";
   const lessonExercises = buildLessonExercises(lesson);
   const currentExercise = lessonExercises[lessonExerciseIndex] || lessonExercises[0];
+  const lessonOutcomes = buildLessonOutcomes(lesson);
 
   useEffect(() => {
     if (!supabase) {
@@ -795,9 +850,7 @@ export default function App() {
             {lesson.goal&&<div className="lesson-individual-goal"><strong>🎯 Centraal leerdoel</strong><span>{lesson.goal}</span></div>}
             <div className="lesson-outcomes">
               <div className="lesson-outcomes-heading"><span>LEERRESULTATEN</span><b>Na deze les kun je</b></div>
-              <div className="lesson-outcome"><i>01</i><span>De aangeleerde techniek bewust en correct uitvoeren.</span></div>
-              <div className="lesson-outcome"><i>02</i><span>De vaardigheid toepassen in woorden en volledige zinnen.</span></div>
-              <div className="lesson-outcome"><i>03</i><span>Je tempo controleren en nauwkeurigheid boven haast plaatsen.</span></div>
+              {lessonOutcomes.map((outcome,index)=><div className="lesson-outcome" key={index}><i>{String(index+1).padStart(2,"0")}</i><span>{outcome}</span></div>)}
             </div>
             {lesson.mistake&&<div className="lesson-common-mistake"><strong>⚠ Veelvoorkomende fout</strong><span>{lesson.mistake}</span></div>}
             <div className="lesson-theory-tip"><strong>Professionele trainingsfocus</strong><span>{lesson.focus||"Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst."}</span></div>
