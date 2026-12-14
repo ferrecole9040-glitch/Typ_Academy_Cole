@@ -582,22 +582,42 @@ export default function App() {
   function typeLesson(value) {
     if (finished) return;
     if (!started) setStarted(Date.now());
-    const target=currentExercise.text;
-    const next=value.slice(0,target.length);
+    // Vergelijk Unicode-tekens na normalisatie, zodat accenten en samengestelde
+    // tekens niet voor verschoven posities of foutieve rode markeringen zorgen.
+    const targetChars = Array.from(currentExercise.text.normalize("NFC"));
+    const previousChars = Array.from(typed.normalize("NFC"));
+    const nextChars = Array.from(value.normalize("NFC")).slice(0, targetChars.length);
+    const next = nextChars.join("");
     setTyped(next);
-    recordTypingErrors(user?.id||"guest",target.slice(typed.length,next.length),next.slice(typed.length));
-    if(next.length>=target.length){
-      const elapsed=Math.max(1,(Date.now()-(started||Date.now()))/1000);
-      const errors=[...next].filter((char,index)=>char!==target[index]).length;
-      const correct=next.length-errors;
-      const result={wpm:calcWpm(correct,elapsed),accuracy:Math.round((correct/target.length)*100),errors,seconds:Math.round(elapsed)};
-      recordTypingAttempt(user?.id||"guest",result.accuracy);
+    recordTypingErrors(
+      user?.id || "guest",
+      targetChars.slice(previousChars.length, nextChars.length).join(""),
+      nextChars.slice(previousChars.length).join("")
+    );
+    if (nextChars.length >= targetChars.length) {
+      const elapsed = Math.max(1, (Date.now() - (started || Date.now())) / 1000);
+      const errors = nextChars.filter((char, index) => char !== targetChars[index]).length;
+      const correct = nextChars.length - errors;
+      const result = {
+        wpm: calcWpm(correct, elapsed),
+        accuracy: Math.round((correct / targetChars.length) * 100),
+        errors,
+        seconds: Math.round(elapsed)
+      };
+      recordTypingAttempt(user?.id || "guest", result.accuracy);
       setLastResult(result);
       setFinished(true);
-      if(lessonExerciseIndex===lessonExercises.length-1){
-        recordCompletedLesson(user?.id||"guest");
-        const completed=[...new Set([...stats.completed,lesson.id])];
-        persist({...stats,completed,attempts:stats.attempts+1,errors:stats.errors+errors,bestWpm:Math.max(stats.bestWpm,result.wpm),bestAccuracy:Math.max(stats.bestAccuracy,result.accuracy)});
+      if (lessonExerciseIndex === lessonExercises.length - 1) {
+        recordCompletedLesson(user?.id || "guest");
+        const completed = [...new Set([...stats.completed, lesson.id])];
+        persist({
+          ...stats,
+          completed,
+          attempts: stats.attempts + 1,
+          errors: stats.errors + errors,
+          bestWpm: Math.max(stats.bestWpm, result.wpm),
+          bestAccuracy: Math.max(stats.bestAccuracy, result.accuracy)
+        });
       }
     }
   }
@@ -784,10 +804,10 @@ export default function App() {
             <button className="primary-btn lesson-next-button" onClick={continueToLessonExercises}>Ik heb de theorie gelezen – doorgaan →</button>
           </section> : <section className="lesson-exercise-card">
             <div className="lesson-exercise-card-head"><div><span className="eyebrow">OEFENING {lessonExerciseIndex+1} VAN 5 · {currentExercise.kind.toUpperCase()}</span><h2>{currentExercise.title}</h2><p>{finished?"Goed gedaan! Deze oefening is afgerond.":currentExercise.instruction}</p><small className="lesson-focus-line">Trainingsfocus: {currentExercise.focus}</small></div><span className={finished?"lesson-state complete":"lesson-state"}>{finished?"✓ Afgerond":"● Actief"}</span></div>
-            <div className="lesson-exercise-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{typed.length} van {currentExercise.text.length} tekens</span></div>
-            <div className="lesson-character-progress"><div style={{width:(typed.length/currentExercise.text.length*100)+"%"}}/></div>
-            <div className="typing-text lesson-typing-text">{[...currentExercise.text].map((c,i)=><span key={i} className={i<typed.length?(typed[i]===c?"correct-char":"wrong-char"):(i===typed.length?"current-char":"")}>{c}</span>)}</div>
-            <input ref={inputRef} className="typing-input" value={typed} onChange={e=>typeLesson(e.target.value)} onKeyDown={e=>{if(e.key==="Backspace"||e.key==="Delete")e.preventDefault();}} disabled={finished} placeholder="Klik hier en begin te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/>
+            <div className="lesson-exercise-meta"><span>LES {lesson.id} / {lessons.length}</span><span>{Array.from(typed.normalize("NFC")).length} van {Array.from(currentExercise.text.normalize("NFC")).length} tekens</span></div>
+            <div className="lesson-character-progress"><div style={{width:(Array.from(typed.normalize("NFC")).length/Array.from(currentExercise.text.normalize("NFC")).length*100)+"%"}}/></div>
+            <div className="typing-text lesson-typing-text">{Array.from(currentExercise.text.normalize("NFC")).map((c,i)=>{const typedChar=Array.from(typed.normalize("NFC"))[i];return <span key={i} className={i<Array.from(typed.normalize("NFC")).length?(typedChar===c?"correct-char":"wrong-char"):(i===Array.from(typed.normalize("NFC")).length?"current-char":"")}>{c}</span>;})}</div>
+            <input ref={inputRef} className="typing-input" value={typed} onChange={e=>typeLesson(e.target.value)} disabled={finished} placeholder="Klik hier en begin te typen…" autoComplete="off" autoCorrect="off" spellCheck="false"/>
             <div className="lesson-input-help">⌨ Gebruik je toetsenbord. Typ de tekst volledig om verder te gaan.</div>
             {finished&&<div className="lesson-completion-panel"><div className="lesson-completion-title"><span>✓</span><div><strong>{lessonExerciseIndex===4?"Alle vijf oefeningen voltooid!":"Oefening succesvol afgerond!"}</strong><p>{lessonExerciseIndex===4?"Je hebt de volledige les afgerond. Knap gewerkt!":"De volgende oefening is nu vrijgespeeld."}</p></div></div><div className="result-stats"><Stat label="Typesnelheid" value={lastResult.wpm+" WPM"}/><Stat label="Nauwkeurigheid" value={lastResult.accuracy+"%"}/><Stat label="Fouten" value={lastResult.errors}/></div>{lessonExerciseIndex<4?<button className="primary-btn lesson-next-button" onClick={nextLessonExercise}>Start oefening {lessonExerciseIndex+2} →</button>:<button className="primary-btn lesson-next-button" onClick={()=>setPage("lessons")}>Les afronden en terug naar de lessen →</button>}</div>}
           </section>}
