@@ -240,6 +240,150 @@ const modules = [
           "Gebruik de juiste vingers, houd je polsen ontspannen en neem voldoende herstelpauzes.",
           "Je einddoel is niet alleen snel typen, maar vooral comfortabel, nauwkeurig en efficiënt werken."
     ]
+  },
+  {
+    chapter: "Hoofdstuk 26 · Comfort en ergonomie", level: "Starter",
+    explain: "Een efficiënte typhouding ondersteunt nauwkeurig en comfortabel werken. Stel je werkplek rustig in, houd je schouders ontspannen en neem korte pauzes.",
+    title: "Comfortabel leren typen",
+    texts: [
+      "Zit stabiel en houd je schouders ontspannen tijdens het typen.",
+      "Plaats het toetsenbord zo dat je armen comfortabel kunnen rusten.",
+      "Houd je polsen zo veel mogelijk recht en vermijd onnodige spanning.",
+      "Kijk naar het scherm en laat je vingers rustig hun werk doen.",
+      "Een korte pauze helpt je om met frisse aandacht verder te oefenen."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 27 · Accenten en bijzondere letters", level: "Intermediate",
+    explain: "Oefen woorden met accenten en diakritische tekens. De toetscombinatie hangt af van je ingestelde toetsenbordindeling.",
+    title: "Accenten nauwkeurig typen",
+    texts: [
+      "In België spreken mensen verschillende talen en dialecten.",
+      "Café, enquête, scène en patiënt bevatten bijzondere tekens.",
+      "De leraar geeft uitleg over één belangrijk onderwerp.",
+      "Controleer of accenten op de juiste letter staan.",
+      "Een correcte tekst behoudt alle tekens uit het origineel."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 28 · Afwisselende hoofdletters", level: "Intermediate",
+    explain: "Combineer hoofdletters met gewone letters in namen, afkortingen en titels. Gebruik Shift bewust en houd je handen ontspannen.",
+    title: "Hoofdletters en afkortingen",
+    texts: [
+      "De EU werkt samen met verschillende Europese landen.",
+      "NASA onderzoekt ruimtevaart en technologie.",
+      "Mijn favoriete vakken zijn Wiskunde, Nederlands en Geschiedenis.",
+      "De organisatie heet T.A.C. en start een nieuw project.",
+      "Controleer elke hoofdletter voordat je de tekst afrondt."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 29 · Cijfers in context", level: "Intermediate",
+    explain: "Verwerk getallen, datums, tijden en bedragen in realistische zinnen. Let op de juiste volgorde en opmaak.",
+    title: "Getallen en datums",
+    texts: [
+      "De afspraak begint op 14 december 2026 om 09:30 uur.",
+      "De trein vertrekt om 08:15 en komt om 08:52 aan.",
+      "Een boek kost €18,50 en een schrift kost €2,25.",
+      "In lokaal 204 staan 18 computers en 6 tafels.",
+      "Schrijf getallen zorgvuldig over en controleer elke cijferreeks."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 30 · Symbolen en toetsencombinaties", level: "Advanced",
+    explain: "Oefen symbolen die vaak voorkomen in digitale teksten. De exacte toetscombinaties kunnen per toetsenbordindeling verschillen.",
+    title: "Symbolen in digitale tekst",
+    texts: [
+      "Gebruikersnaam: leerling_2026 en status: actief.",
+      "Website: www.typacademy.example en e-mail: info@example.com.",
+      "De map heet projecten/typen en bevat 3 bestanden.",
+      "Gebruik symbolen zoals +, =, %, &, / en # zorgvuldig.",
+      "Controleer speciale tekens extra goed in technische tekst."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 31 · Woordgroepen en overgangen", level: "Advanced",
+    explain: "Leer veelvoorkomende lettergroepen als vloeiende bewegingen typen. Denk vooruit naar het volgende woord en behoud een rustig ritme.",
+    title: "Vloeiende woordgroepen",
+    texts: [
+      "ontwikkeling samenwerking verantwoordelijkheid nauwkeurigheid",
+      "voorbereiding uitvoering verbetering beoordeling",
+      "schrijfvaardigheid toetsenbordvaardigheid informatieverwerking",
+      "verschillende vaardigheden versterken elkaar tijdens oefening",
+      "een vloeiende overgang begint met een beheerste aanslag"
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 32 · Lange alinea's", level: "Advanced",
+    explain: "Werk met langere passages waarin meerdere zinnen logisch op elkaar volgen. Verdeel de tekst in betekenisvolle woordgroepen.",
+    title: "Alinea's met samenhang",
+    texts: [
+      "Een goede typist leest eerst de opdracht en bepaalt daarna een comfortabel tempo. Zo blijft de aandacht bij de tekst en de techniek.",
+      "Tijdens een langere oefening wisselen korte en lange woorden elkaar af. Door rustig vooruit te lezen, worden overgangen beter voorspelbaar.",
+      "Een duidelijke alinea heeft een onderwerp, een uitleg en een logisch vervolg. Typ alle zinnen zorgvuldig en vergeet de leestekens niet.",
+      "Wanneer je een fout maakt, herstel je die beheerst. Daarna ga je verder zonder je ritme onnodig te verliezen.",
+      "Regelmatige oefening maakt je techniek betrouwbaarder. Vergelijk je resultaten over meerdere lessen en let op zowel snelheid als nauwkeurigheid."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 33 · Zakelijke communicatie", level: "Expert",
+    explain: "Oefen professionele berichten met een duidelijke aanspreking, kernboodschap en afsluiting. Let op formele formuleringen en interpunctie.",
+    title: "Zakelijke berichten",
+    texts: [
+      "Geachte mevrouw, in bijlage vindt u het gevraagde overzicht.",
+      "Bedankt voor uw bericht. Ik bezorg u morgen een volledig antwoord.",
+      "De vergadering wordt verplaatst naar donderdag om 10:00 uur.",
+      "Kunt u de ontvangst van dit document even bevestigen?",
+      "Met vriendelijke groeten en dank voor uw medewerking."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 34 · Informatie en rapportage", level: "Expert",
+    explain: "Typ informatieve teksten met feiten, opsommingen en duidelijke verbanden. Houd cijfers, namen en formuleringen exact.",
+    title: "Rapporten en informatie",
+    texts: [
+      "Het onderzoek bestaat uit drie onderdelen: voorbereiding, uitvoering en evaluatie.",
+      "De resultaten tonen een stijging in nauwkeurigheid en een stabieler tempo.",
+      "De analyse vermeldt de methode, de waarnemingen en de belangrijkste conclusies.",
+      "Controleer bronvermeldingen, datums en getallen voordat je het rapport indient.",
+      "Een helder verslag maakt informatie begrijpelijk en ondersteunt goede beslissingen."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 35 · Technische teksten", level: "Expert",
+    explain: "Oefen teksten met bestandsnamen, versienummers, commando's en technische begrippen. Neem voldoende tijd voor elk teken.",
+    title: "Technische nauwkeurigheid",
+    texts: [
+      "Bestand: typing_report_v2_final.pdf",
+      "De nieuwe versie 3.1 bevat verbeteringen aan het dashboard.",
+      "Controleer de map src/components en het bestand App.jsx.",
+      "Status: gereed; controle: geslaagd; publicatie: gepland.",
+      "Een ontbrekend teken kan de betekenis van een technische regel veranderen."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 36 · Redigeren en corrigeren", level: "Professional",
+    explain: "Professioneel tekstwerk vraagt meer dan foutloos overtypen. Let op spelling, hoofdletters, leestekens en consequente schrijfwijze.",
+    title: "Tekstcontrole en redactie",
+    texts: [
+      "Controleer de volledige tekst voordat je het document definitief opslaat.",
+      "Let op dubbele spaties, ontbrekende woorden en verkeerd geplaatste leestekens.",
+      "Gebruik overal dezelfde schrijfwijze voor namen, titels en afkortingen.",
+      "Een zorgvuldige eindcontrole verbetert de leesbaarheid van elke tekst.",
+      "Werk systematisch: lees, controleer, corrigeer en lees opnieuw."
+    ]
+  },
+  {
+    chapter: "Hoofdstuk 37 · Professionele eindtraining", level: "Professional",
+    explain: "Deze gevorderde training combineert lange passages, cijfers, symbolen en formele tekst. Werk zelfstandig en beoordeel je resultaat op meerdere criteria.",
+    title: "Integrale typvaardigheid",
+    texts: [
+      "Project 2027: de voorbereiding start op 12 januari om 09:00 uur.",
+      "De rapportage bevat 4 onderdelen: doel, methode, resultaat en conclusie.",
+      "Een professionele tekst is nauwkeurig, helder opgebouwd en consequent geformuleerd.",
+      "Controleer namen, bedragen, datums, leestekens en bijzondere tekens afzonderlijk.",
+      "Beheersing betekent comfortabel, nauwkeurig en doelgericht kunnen typen in uiteenlopende situaties."
+    ]
   }
 ];
 
