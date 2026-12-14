@@ -823,14 +823,20 @@ export default function App() {
               <div className="finger-panel-heading"><div><span className="finger-kicker">JOUW INDELING</span><h3>Jouw kleurentoetsenbord</h3></div><span className="finger-layout-pill">{keyboardLayout}</span></div>
               <div className="finger-keyboard full-hp-keyboard">
                 <div className="hp-keyboard-main">
-                  <div className="hp-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PrtSc","Delete"].map((key,i)=><span className="hp-neutral-key" key={key}>{key}</span>)}</div>
+                  <div className="hp-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PrtSc","Insert","Delete"].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>
                   {[
-                    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","←"],fingers:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
-                    {label:"Bovenste rij",keys:[...activeKeys.top,"^","$","Enter"],fingers:["lp","lr","lm","li","li","li","ri","ri","ri","rp","rp","rp","rp"]},
-                    {label:"Basisrij",keys:["Caps",...activeKeys.home,"ù","*","Enter"],fingers:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
-                    {label:"Onderste rij",keys:["Shift",...activeKeys.bottom,"=","Shift"],fingers:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp"]},
-                    {label:"Onderste bediening",keys:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","Ctrl","←","↓","↑","→"],fingers:["lp","lp","lp","li","li","ri","rp","rp","rp","rp","rp"]}
-                  ].map((row,ri)=><div className="hp-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className="hp-keyboard-row">{row.keys.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key":""} ${row.fingers[i]?`finger-${row.fingers[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div></div>)}
+                    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
+                    {label:"Bovenste rij",keys:["Tab",...activeKeys.top,"^","¨","$","Enter"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp"]},
+                    {label:"Basisrij",keys:["Caps",...activeKeys.home,"ù","%","*","µ","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp","rp"]},
+                    {label:"Onderste rij",keys:["Shift","<",...activeKeys.bottom,"=","+","Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
+                    {label:"Onderste bediening",keys:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"],f:["lp","lp","lp","li","li","ri","rp","rp","rp"]}
+                  ].map((row,ri)=><div className="hp-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className={`hp-keyboard-row hp-row-${ri}`}>{row.keys.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key":""} ${row.f[i]?`finger-${row.f[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div></div>)}
+                </div>
+                <div className="hp-navigation-cluster">
+                  <b>NAVIGATIE</b>
+                  <div className="hp-nav-row">{["Insert","Home","PgUp"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div>
+                  <div className="hp-nav-row">{["Delete","End","PgDn"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div>
+                  <div className="hp-arrow-pad"><span></span><span className="hp-key hp-neutral-key">↑</span><span></span><span className="hp-key hp-neutral-key">←</span><span className="hp-key hp-neutral-key">↓</span><span className="hp-key hp-neutral-key">→</span></div>
                 </div>
                 <div className="hp-numpad"><b>NUMERIEK BLOK</b>{[["Num","/","*","-"],["7","8","9","+"],["4","5","6","+"],["1","2","3","Enter"],["0","0",",","Enter"]].map((row,i)=><div className="hp-numpad-row" key={i}>{row.map((key,j)=><span className="hp-key hp-neutral-key" key={j}>{key}</span>)}</div>)}</div>
               </div>
