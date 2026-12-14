@@ -821,19 +821,20 @@ export default function App() {
           <div className="finger-layout">
             <section className="panel finger-keyboard-panel">
               <div className="finger-panel-heading"><div><span className="finger-kicker">JOUW INDELING</span><h3>Jouw kleurentoetsenbord</h3></div><span className="finger-layout-pill">{keyboardLayout}</span></div>
-              <div className="finger-keyboard">
-                {[
-                  {label:"Bovenste rij",keys:activeKeys.top},
-                  {label:"Basisrij",keys:activeKeys.home},
-                  {label:"Onderste rij",keys:activeKeys.bottom}
-                ].map((row,ri)=><div className="finger-keyboard-row-wrap" key={row.label}>
-                  <span className="finger-row-label">{row.label}</span>
-                  <div className={`key-row finger-key-row ${ri===1?"indent":ri===2?"indent-more":""}`}>
-                    {row.keys.map((key,i)=><div className={`key finger-key finger-${i===0?"lp":i===1?"lr":i===2?"lm":i<=4?"li":i<=6?"ri":i===7?"rm":i===8?"rr":"rp"} ${ri===1&&(i===3||i===6)?"finger-home-key":""}`} key={i}>{key.trim()}</div>)}
-                  </div>
-                </div>)}
-                <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
+              <div className="finger-keyboard full-hp-keyboard">
+                <div className="hp-keyboard-main">
+                  <div className="hp-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PrtSc","Delete"].map((key,i)=><span className="hp-neutral-key" key={key}>{key}</span>)}</div>
+                  {[
+                    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","←"],fingers:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
+                    {label:"Bovenste rij",keys:[...activeKeys.top,"^","$","Enter"],fingers:["lp","lr","lm","li","li","li","ri","ri","ri","rp","rp","rp","rp"]},
+                    {label:"Basisrij",keys:["Caps",...activeKeys.home,"ù","*","Enter"],fingers:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
+                    {label:"Onderste rij",keys:["Shift",...activeKeys.bottom,"=","Shift"],fingers:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp"]},
+                    {label:"Onderste bediening",keys:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","Ctrl","←","↓","↑","→"],fingers:["lp","lp","lp","li","li","ri","rp","rp","rp","rp","rp"]}
+                  ].map((row,ri)=><div className="hp-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className="hp-keyboard-row">{row.keys.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key":""} ${row.fingers[i]?`finger-${row.fingers[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div></div>)}
+                </div>
+                <div className="hp-numpad"><b>NUMERIEK BLOK</b>{[["Num","/","*","-"],["7","8","9","+"],["4","5","6","+"],["1","2","3","Enter"],["0","0",",","Enter"]].map((row,i)=><div className="hp-numpad-row" key={i}>{row.map((key,j)=><span className="hp-key hp-neutral-key" key={j}>{key}</span>)}</div>)}</div>
               </div>
+              <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
               <p className="finger-keyboard-note">Tip: kijk naar het scherm en gebruik de kleur als geheugensteun.</p>
             </section>
             <section className="panel finger-legend-panel">
