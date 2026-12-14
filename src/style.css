@@ -939,3 +939,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .laptop-arrow-keys .hp-key:nth-child(8){grid-column:3}
 .settings-computer-choice{display:grid;gap:7px;margin-top:14px}
 @media(max-width:720px){.computer-shell{margin-left:-5px;margin-right:-5px;padding:10px 7px}.computer-main-keys{width:650px;flex-basis:650px}.laptop-shell .computer-main-keys{width:630px;flex-basis:630px}.computer-keyboard-body{padding:8px;gap:7px}.computer-screen-hint{font-size:8px}.computer-main-keys .hp-key{height:38px;font-size:9px}.computer-function-row .hp-key{height:25px}.laptop-arrow-keys{padding-top:190px}}
+
+
+/* Toon de volledige computerindeling in de vingerbegeleiding van typelessen */
+.lesson-finger-reference-content{display:block}
+.lesson-finger-reference-content .lesson-computer-picker{margin:14px 0}
+.lesson-finger-reference-content .computer-shell{width:100%;overflow:visible}
+.lesson-finger-reference-content .computer-keyboard-body{zoom:.82}
+.lesson-finger-reference-content .computer-footnote{font-size:10px}
+@media(max-width:900px){
+  .lesson-finger-reference-content .computer-shell{overflow-x:auto}
+  .lesson-finger-reference-content .computer-keyboard-body{zoom:1}
+}
