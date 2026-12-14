@@ -190,13 +190,15 @@ const computerOptions = [
   {value:"hp-desktop",label:"HP desktopcomputer · volledig toetsenbord"},
   {value:"dell-desktop",label:"Dell desktopcomputer · volledig toetsenbord"},
   {value:"hp-laptop",label:"HP laptop · compact toetsenbord"},
-  {value:"thinkpad",label:"Lenovo ThinkPad · laptoptoetsenbord"}
+  {value:"thinkpad",label:"Lenovo ThinkPad · laptoptoetsenbord"},
+  {value:"chromebook",label:"Chromebook · compact toetsenbord"}
 ];
 const computerDescriptions = {
   "hp-desktop":"Volledig ISO-toetsenbord met navigatieblok, pijltjestoetsen en numeriek klavier. De vorm is een algemene HP-desktopweergave; toetsen kunnen per model verschillen.",
   "dell-desktop":"Volledig ISO-toetsenbord met apart navigatieblok en numeriek klavier, zoals bij veel Dell-desktoptoetsenborden.",
   "hp-laptop":"Compact laptoptoetsenbord zonder apart numeriek blok. Functietoetsen en navigatietoetsen zitten dichter bij elkaar.",
-  thinkpad:"Compact ThinkPad-laptoptoetsenbord met Fn/Ctrl-indeling en geïntegreerde navigatietoetsen."
+  thinkpad:"Compact ThinkPad-laptoptoetsenbord met Fn/Ctrl-indeling en geïntegreerde navigatietoetsen.",
+  chromebook:"Chromebook-toetsenbord met een speciale bovenste rij voor Terug, Vernieuwen, volledig scherm, vensteroverzicht en schermhelderheid. De Caps Lock-toets is vervangen door de Launcher-/Zoektoets. De indeling van letters en cijfers volgt je gekozen taal."
 };
 const keyboardMaps = {
   "AZERTY (Belgisch)": { number:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"], top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
@@ -921,19 +923,20 @@ export default function App() {
 
 function KeyboardPreview({layout,model}) {
   const keys=keyboardMaps[layout]||keyboardMaps["AZERTY (Belgisch)"];
-  const laptop=model==="hp-laptop"||model==="thinkpad";
-  const modifier=model==="thinkpad"?["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt","PrtSc","Ctrl"]:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"];
+  const chromebook=model==="chromebook";
+  const laptop=model==="hp-laptop"||model==="thinkpad"||chromebook;
+  const modifier=chromebook?["Ctrl","Launcher","Alt","SPATIEBALK","Alt Gr","Ctrl"]:model==="thinkpad"?["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt","PrtSc","Ctrl"]:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"];
   const rows=[
     {label:"Cijferrij",keys:keys.number||["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
     {label:"Bovenste rij",keys:["Tab",...keys.top,"^","¨","Enter"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp"]},
-    {label:"Basisrij",keys:["Caps",...keys.home,"ù","*","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
-    {label:"Onderste rij",keys:["Shift","<",...keys.bottom,"Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]}
+    {label:"Basisrij",keys:[chromebook?"Launcher":"Caps",...keys.home,"ù","*","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
+    {label:"Onderste rij",keys:["Shift",...(chromebook?[]:["<"]),...keys.bottom,"Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]}
   ];
   return <div className={`computer-shell ${laptop?"laptop-shell":"desktop-shell"} ${model}`}>
-    <div className="computer-screen-hint"><span>{model==="thinkpad"?"LENOVO THINKPAD":model==="dell-desktop"?"DELL DESKTOP":model==="hp-laptop"?"HP LAPTOP":"HP DESKTOP"}</span><small>{laptop?"COMPACT LAPTOP":"FULL-SIZE ISO 105"}</small></div>
+    <div className="computer-screen-hint"><span>{chromebook?"CHROMEBOOK":model==="thinkpad"?"LENOVO THINKPAD":model==="dell-desktop"?"DELL DESKTOP":model==="hp-laptop"?"HP LAPTOP":"HP DESKTOP"}</span><small>{chromebook?"CHROMEBOOK KEYBOARD":laptop?"COMPACT LAPTOP":"FULL-SIZE ISO 105"}</small></div>
     <div className="computer-keyboard-body">
       <div className="computer-main-keys">
-        <div className="computer-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12",...(laptop?["PrtSc","Home","End"]:["PrtSc","ScrLk","Pause"])].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>
+        <div className="computer-function-row">{(chromebook?["Terug","Vernieuwen","Volledig scherm","Vensters","Helderheid −","Helderheid +","Geluid dempen","Volume −","Volume +","Aan/uit"]:["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12",...(laptop?["PrtSc","Home","End"]:["PrtSc","ScrLk","Pause"])]).map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>
         {rows.map((row,ri)=><div className={`hp-keyboard-row hp-row-${ri}`} key={row.label}>{row.keys.map((key,i)=><span key={i} className={`hp-key ${row.f[i]?`finger-${row.f[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div>)}
         <div className="computer-modifier-row">{modifier.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key hp-neutral-key":"hp-neutral-key"}`}>{key}</span>)}</div>
       </div>
@@ -943,7 +946,7 @@ function KeyboardPreview({layout,model}) {
       </div>}
       {laptop&&<div className="laptop-arrow-keys">{["Home","↑","PgUp","←","↓","→","End","PgDn"].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>}
     </div>
-    <div className="computer-footnote">Schematische weergave van een echte toetsenbordindeling. De exacte toetsen kunnen per computermodel verschillen.</div>
+    <div className="computer-footnote">{chromebook?"Chromebooks hebben geen standaard F1–F12-rij: de bovenste rij bevat speciale ChromeOS-functietoetsen. De precieze symbolen verschillen per Chromebook.":"Schematische weergave van een echte toetsenbordindeling. De exacte toetsen kunnen per computermodel verschillen."}</div>
   </div>;
 }
 
