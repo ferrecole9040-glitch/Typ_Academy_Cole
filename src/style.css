@@ -868,3 +868,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .hp-numpad-row{display:flex;gap:4px;margin-bottom:5px}
 .hp-numpad-row .hp-key{height:39px}
 @media(max-width:900px){.full-hp-keyboard{align-items:flex-start}.hp-keyboard-main{flex-basis:700px;min-width:700px}.hp-numpad{flex-basis:160px}}
+
+
+/* Extra toetsenblokken en volledige desktopindeling */
+.hp-navigation-cluster{flex:0 0 154px;padding-top:49px}
+.hp-navigation-cluster>b{display:block;color:#9e98b5;font-size:9px;letter-spacing:1px;margin-bottom:12px}
+.hp-nav-row{display:flex;gap:4px;margin-bottom:5px}
+.hp-nav-row .hp-key{height:39px;font-size:9px}
+.hp-arrow-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.hp-arrow-pad .hp-key{height:34px}
+.hp-row-0 .hp-key{height:43px}
+.hp-row-1 .hp-key,.hp-row-2 .hp-key,.hp-row-3 .hp-key{height:43px}
+.hp-row-4 .hp-key{height:40px;font-size:9px}
+.hp-row-1 .hp-key:first-child{flex:1.35}
+.hp-row-1 .hp-key:last-child,.hp-row-2 .hp-key:last-child{flex:1.55}
+.hp-row-0 .hp-key:last-child{flex:1.65}
+.hp-row-2 .hp-key:first-child{flex:1.45}
+.hp-row-3 .hp-key:first-child,.hp-row-3 .hp-key:last-child{flex:1.8}
+.hp-row-4 .hp-key:nth-child(5){flex:5}
+.hp-numpad-row:last-child .hp-key:first-child{flex:2}
+@media(max-width:900px){.hp-navigation-cluster{flex-basis:145px}.hp-keyboard-main{flex-basis:760px;min-width:760px}}
