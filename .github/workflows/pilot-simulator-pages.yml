@@ -1,0 +1,33 @@
+name: Deploy Pilot Simulator
+on:
+  push:
+    branches: [pilot-simulator]
+    paths:
+      - "pilot-simulator/**"
+      - ".github/workflows/pilot-simulator-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pilot-simulator-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload game
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pilot-simulator
+      - name: Deploy game
+        id: deployment
+        uses: actions/deploy-pages@v4
