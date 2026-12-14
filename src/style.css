@@ -847,3 +847,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     flex: 1 1 auto;
   }
 }
+
+
+/* Volledig toetsenbord in de vingerbegeleiding: HP-stijl desktopindeling */
+.full-hp-keyboard{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:16px 4px 12px;scrollbar-width:thin}
+.hp-keyboard-main{flex:1 0 760px;min-width:760px}
+.hp-function-row,.hp-keyboard-row{display:flex;gap:4px;align-items:stretch;margin-bottom:8px}
+.hp-function-row{margin-bottom:15px}
+.hp-keyboard-row-wrap{margin-bottom:9px}
+.hp-key{display:flex;align-items:center;justify-content:center;min-width:0;flex:1;height:42px;padding:0 4px;border:1px solid currentColor;border-bottom-width:4px;border-radius:6px;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 #09091455}
+.hp-function-row .hp-key,.hp-function-row span{height:28px;font-size:8px}
+.hp-keyboard-row .hp-key{min-width:26px}
+.hp-neutral-key{background:#29283b;border:1px solid #66617d;border-bottom-width:4px;color:#e5e1f2}
+.hp-space-key{flex:5 1 190px}
+.hp-keyboard-row-wrap:nth-of-type(3) .hp-keyboard-row{padding-left:12px}
+.hp-keyboard-row-wrap:nth-of-type(4) .hp-keyboard-row{padding-left:24px}
+.hp-keyboard-row-wrap:nth-of-type(5) .hp-keyboard-row{padding-left:38px}
+.hp-numpad{flex:0 0 178px;padding-top:49px}
+.hp-numpad>b{display:block;color:#9e98b5;font-size:9px;letter-spacing:1px;margin-bottom:12px}
+.hp-numpad-row{display:flex;gap:4px;margin-bottom:5px}
+.hp-numpad-row .hp-key{height:39px}
+@media(max-width:900px){.full-hp-keyboard{align-items:flex-start}.hp-keyboard-main{flex-basis:700px;min-width:700px}.hp-numpad{flex-basis:160px}}
