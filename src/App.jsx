@@ -186,6 +186,18 @@ const shortWords = ["zon","maan","kat","vis","boek","boom","fiets","ster","lamp"
 const sentences = ["Vandaag typ ik sneller dan gisteren.","Mijn vingers bewegen vlot over het toetsenbord.","Oefenen maakt mijn typevaardigheid steeds beter.","Welkom bij Type Academy Cole!","Blijf rustig en typ ieder woord nauwkeurig."];
 const emptyStats = { completed: [], attempts: 0, errors: 0, bestWpm: 0, games: 0, words: 0, bestAccuracy: 0 };
 const keyboardOptions = ["AZERTY (Belgisch)", "AZERTY (Frans)", "QWERTY", "QWERTZ (Duits)"];
+const computerOptions = [
+  {value:"hp-desktop",label:"HP desktopcomputer · volledig toetsenbord"},
+  {value:"dell-desktop",label:"Dell desktopcomputer · volledig toetsenbord"},
+  {value:"hp-laptop",label:"HP laptop · compact toetsenbord"},
+  {value:"thinkpad",label:"Lenovo ThinkPad · laptoptoetsenbord"}
+];
+const computerDescriptions = {
+  "hp-desktop":"Volledig ISO-toetsenbord met navigatieblok, pijltjestoetsen en numeriek klavier. De vorm is een algemene HP-desktopweergave; toetsen kunnen per model verschillen.",
+  "dell-desktop":"Volledig ISO-toetsenbord met apart navigatieblok en numeriek klavier, zoals bij veel Dell-desktoptoetsenborden.",
+  "hp-laptop":"Compact laptoptoetsenbord zonder apart numeriek blok. Functietoetsen en navigatietoetsen zitten dichter bij elkaar.",
+  thinkpad:"Compact ThinkPad-laptoptoetsenbord met Fn/Ctrl-indeling en geïntegreerde navigatietoetsen."
+};
 const keyboardMaps = {
   "AZERTY (Belgisch)": { top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
   "AZERTY (Frans)": { top: ["A","Z","E","R","T","Y","U","I","O","P"], home: ["Q","S","D","F","G","H","J","K","L","M"], bottom: ["W","X","C","V","B","N",",","; ",":","!"] },
@@ -223,6 +235,7 @@ export default function App() {
   const [textCategory, setTextCategory] = useState("Alles");
   const [textLevel, setTextLevel] = useState("Alle niveaus");
   const [keyboardLayout, setKeyboardLayout] = useState("AZERTY (Belgisch)");
+  const [computerModel, setComputerModel] = useState("hp-desktop");
   const [language, setLanguage] = useState("nl");
   const [settingsMessage, setSettingsMessage] = useState("");
   const [tourOpen, setTourOpen] = useState(false);
@@ -300,6 +313,7 @@ export default function App() {
 
   useEffect(() => {
     if (user?.user_metadata?.keyboard_layout) setKeyboardLayout(user.user_metadata.keyboard_layout);
+    if (user?.user_metadata?.computer_model && computerOptions.some(option=>option.value===user.user_metadata.computer_model)) setComputerModel(user.user_metadata.computer_model);
     if (user?.user_metadata?.preferred_language) setLanguage(user.user_metadata.preferred_language);
   }, [user]);
 
@@ -427,7 +441,7 @@ export default function App() {
             email,
             password: authPassword,
             options: {
-              data: { display_name: authName.trim(), keyboard_layout: keyboardLayout, preferred_language: language },
+              data: { display_name: authName.trim(), keyboard_layout: keyboardLayout, computer_model: computerModel, preferred_language: language },
               emailRedirectTo: window.location.origin + window.location.pathname
             }
           })
@@ -538,9 +552,9 @@ export default function App() {
   async function savePreferences() {
     setSettingsMessage("");
     if (!user || !supabase) { setSettingsMessage("Log in om je instellingen aan je account te bewaren."); return; }
-    const { error } = await supabase.auth.updateUser({ data: { keyboard_layout: keyboardLayout, preferred_language: language } });
+    const { error } = await supabase.auth.updateUser({ data: { keyboard_layout: keyboardLayout, computer_model: computerModel, preferred_language: language } });
     if (error) setSettingsMessage(error.message);
-    else { setSettingsMessage(uiText[language].saved); setUser(current => current ? { ...current, user_metadata: { ...current.user_metadata, keyboard_layout: keyboardLayout, preferred_language: language } } : current); }
+    else { setSettingsMessage(uiText[language].saved); setUser(current => current ? { ...current, user_metadata: { ...current.user_metadata, keyboard_layout: keyboardLayout, computer_model: computerModel, preferred_language: language } } : current); }
   }
 
   async function logout() {
@@ -820,26 +834,15 @@ export default function App() {
           </section>
           <div className="finger-layout">
             <section className="panel finger-keyboard-panel">
-              <div className="finger-panel-heading"><div><span className="finger-kicker">JOUW INDELING</span><h3>Jouw kleurentoetsenbord</h3></div><span className="finger-layout-pill">{keyboardLayout}</span></div>
-              <div className="finger-keyboard full-hp-keyboard">
-                <div className="hp-keyboard-main">
-                  <div className="hp-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PrtSc","Insert","Delete"].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>
-                  {[
-                    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
-                    {label:"Bovenste rij",keys:["Tab",...activeKeys.top,"^","¨","$","Enter"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp"]},
-                    {label:"Basisrij",keys:["Caps",...activeKeys.home,"ù","%","*","µ","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp","rp"]},
-                    {label:"Onderste rij",keys:["Shift","<",...activeKeys.bottom,"=","+","Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
-                    {label:"Onderste bediening",keys:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"],f:["lp","lp","lp","li","li","ri","rp","rp","rp"]}
-                  ].map((row,ri)=><div className="hp-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className={`hp-keyboard-row hp-row-${ri}`}>{row.keys.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key":""} ${row.f[i]?`finger-${row.f[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div></div>)}
-                </div>
-                <div className="hp-navigation-cluster">
-                  <b>NAVIGATIE</b>
-                  <div className="hp-nav-row">{["Insert","Home","PgUp"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div>
-                  <div className="hp-nav-row">{["Delete","End","PgDn"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div>
-                  <div className="hp-arrow-pad"><span></span><span className="hp-key hp-neutral-key">↑</span><span></span><span className="hp-key hp-neutral-key">←</span><span className="hp-key hp-neutral-key">↓</span><span className="hp-key hp-neutral-key">→</span></div>
-                </div>
-                <div className="hp-numpad"><b>NUMERIEK BLOK</b>{[["Num","/","*","-"],["7","8","9","+"],["4","5","6","+"],["1","2","3","Enter"],["0","0",",","Enter"]].map((row,i)=><div className="hp-numpad-row" key={i}>{row.map((key,j)=><span className="hp-key hp-neutral-key" key={j}>{key}</span>)}</div>)}</div>
+              <div className="finger-panel-heading"><div><span className="finger-kicker">JOUW INDELING</span><h3>Jouw kleurentoetsenbord</h3></div><span className="finger-layout-pill">{keyboardLayout} · {computerOptions.find(option=>option.value===computerModel)?.label}</span></div>
+              <div className="computer-picker">
+                <label htmlFor="computer-model">Kies de computer die op jouw bureau staat</label>
+                <select id="computer-model" value={computerModel} onChange={event=>setComputerModel(event.target.value)}>
+                  {computerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+                <p>{computerDescriptions[computerModel]}</p>
               </div>
+              <KeyboardPreview layout={keyboardLayout} model={computerModel} />
               <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
               <p className="finger-keyboard-note">Tip: kijk naar het scherm en gebruik de kleur als geheugensteun.</p>
             </section>
@@ -893,7 +896,7 @@ export default function App() {
         {page === "pro" && <AcademyPro stats={stats} lessons={lessons} user={user} onStartLesson={() => beginLesson(lessons.find(l => !stats.completed.includes(l.id)) || lessons[0])}/>}
         {page === "progress" && <><PageTitle eyebrow="JOUW RESULTATEN" title="Mijn voortgang" desc="Bekijk hoe je groeit met iedere les en ieder spel."/><section className="streak-card"><div className="streak-flame">🔥</div><div className="streak-copy"><strong>{streakCount} dagen streak</strong><span>Elke dag minstens één les volgen houdt je streak actief.</span>{streakMessage&&<small>{streakMessage}</small>}</div><div className="freeze-pill">❄ {freezeCount} bevriezers</div></section><div className="stats-grid"><Stat icon="▤" label="Voltooide lessen" value={stats.completed.length+"/"+lessons.length}/><Stat icon="⌁" label="Beste snelheid" value={stats.bestWpm+" WPM"}/><Stat icon="◎" label="Oefenpogingen" value={stats.attempts}/><Stat icon="✳" label="Gemaakte fouten" value={stats.errors}/></div><section className="panel progress-detail"><div className="panel-title"><div><h3>Opleiding</h3><p>Je huidige level is Level {level}.</p></div><strong>{progressPercent}%</strong></div><div className="progress-track"><div style={{width:progressPercent+"%"}}></div></div><div className="progress-caption"><span>{stats.completed.length} lessen voltooid</span><span>{lessons.length-stats.completed.length} te gaan</span></div></section><div className="stats-grid extra-stats"><Stat label="Typteksten-sessies" value={stats.games}/><Stat label="Woorden in oefeningen" value={stats.words}/><Stat label="Beste nauwkeurigheid" value={stats.bestAccuracy+"%"}/><Stat label="Huidig level" value={level}/></div></>}
         {page === "admin" && user?.email?.toLowerCase() === "ferrecole9040@gmail.com" && <><PageTitle eyebrow="ALLEEN VOOR DE EIGENAAR" title="Beheerdersoverzicht" desc="Aantal unieke accounts dat minstens één typeles heeft gestart."/><section className="panel admin-panel"><div className="eyebrow">UNIEKE LESVOLGERS</div><strong className="admin-count">{lessonParticipantCount === null ? "—" : lessonParticipantCount}</strong><p>Iedere geregistreerde gebruiker telt één keer, ook als die persoon meerdere lessen volgt. Jij telt zelf ook mee wanneer je een les start.</p><button className="outline-btn" onClick={() => supabase.rpc("get_lesson_participant_count").then(({data,error}) => {if(!error)setLessonParticipantCount(Number(data));})}>Teller vernieuwen ↻</button></section></>}
-        {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn auth-submit" disabled={authLoading||!supabase}>{authLoading?"Even geduld...":authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">{supabaseConfigError} {supabaseUrl&&!validSupabaseUrl?"Ga in Supabase naar Project Settings → API en kopieer de Project URL.": "Controleer in GitHub bij Settings → Secrets and variables → Actions of VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY juist zijn ingevuld."}</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><p className="settings-note">Je kunt deze keuzes later altijd opnieuw aanpassen. De vingerbegeleiding gebruikt de gekozen toetsenbordindeling.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
+        {page === "account" && <><PageTitle eyebrow="PERSOONLIJKE INSTELLINGEN" title={t("settingsTitle")} desc={t("settingsDesc")}/><section className="panel account-panel"><div className="account-avatar">{(user?.email||"T").slice(0,1).toUpperCase()}</div><div><h3>{profile?.display_name || user?.email?.split("@")[0] || "Welkom, typist!"}</h3><p>{user?.email || "Je oefent momenteel zonder online account."}</p><span className="status status-done">{user?"Online account":"Lokale oefenmodus"}</span></div></section><section className="panel auth-panel"><h3>{user?"Account actief":"Inloggen of gratis registreren"}</h3>{!user&&<><div className="auth-tabs"><button className={authMode==="login"?"selected":""} onClick={()=>{setAuthMode("login");setAuthMessage("");}}>Inloggen</button><button className={authMode==="register"?"selected":""} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>Account maken</button></div><form onSubmit={authenticate} className="auth-form">{authMode==="register"&&<label>Naam<input value={authName} onChange={e=>setAuthName(e.target.value)} required placeholder="Jouw naam"/></label>}<label>{t("loginLanguage")}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("loginKeyboard")}<select value={keyboardLayout} onChange={e=>setKeyboardLayout(e.target.value)}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label><label>E-mailadres<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required placeholder="naam@voorbeeld.be"/></label><label>Wachtwoord<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} minLength="6" required placeholder="Minstens 6 tekens"/></label><button className="primary-btn auth-submit" disabled={authLoading||!supabase}>{authLoading?"Even geduld...":authMode==="register"?"Gratis account aanmaken":"Inloggen"} →</button></form>{authMessage&&<p className="auth-message">{authMessage}</p>}{!supabase&&<p className="setup-note">{supabaseConfigError} {supabaseUrl&&!validSupabaseUrl?"Ga in Supabase naar Project Settings → API en kopieer de Project URL.": "Controleer in GitHub bij Settings → Secrets and variables → Actions of VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY juist zijn ingevuld."}</p>}</>}{user&&<section className="panel settings-panel"><h3>{t("settingsTitle")}</h3><div className="settings-fields"><label>{t("language")}<select value={language} onChange={e=>{setLanguage(e.target.value);setSettingsMessage("");}}><option value="nl">Nederlands</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label><label>{t("keyboard")}<select value={keyboardLayout} onChange={e=>{setKeyboardLayout(e.target.value);setSettingsMessage("");}}>{keyboardOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label></div><label className="settings-computer-choice">Computer / toetsenbord<select value={computerModel} onChange={e=>{setComputerModel(e.target.value);setSettingsMessage("");}}>{computerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label><p className="settings-note">Je kunt de computer en toetsenbordindeling later altijd aanpassen. De vingerbegeleiding toont daarna het gekozen type toetsenbord.</p><button className="primary-btn" onClick={savePreferences}>{t("save")}</button>{settingsMessage&&<p className="auth-message">{settingsMessage}</p>}</section>}{user&&<button className="outline-btn" onClick={logout}>Uitloggen</button>}</section></>}
       </div>
     </main>
     {tourOpen && <div className="tour-backdrop" role="dialog" aria-modal="true" aria-labelledby="tour-title">
@@ -913,6 +916,34 @@ export default function App() {
         </div>
       </section>
     </div>}
+  </div>;
+}
+
+function KeyboardPreview({layout,model}) {
+  const keys=keyboardMaps[layout]||keyboardMaps["AZERTY (Belgisch)"];
+  const laptop=model==="hp-laptop"||model==="thinkpad";
+  const modifier=model==="thinkpad"?["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt","PrtSc","Ctrl"]:["Ctrl","Fn","⊞","Alt","SPATIEBALK","Alt Gr","⊞","Menu","Ctrl"];
+  const rows=[
+    {label:"Cijferrij",keys:["²","&","é",'"',"'","(","§","è","!","ç","à",")","-","=","Backspace"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp","rp","rp"]},
+    {label:"Bovenste rij",keys:["Tab",...keys.top,"^","¨","Enter"],f:["lp","lp","lr","lm","li","li","li","ri","ri","ri","rm","rr","rp"]},
+    {label:"Basisrij",keys:["Caps",...keys.home,"ù","*","Enter"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]},
+    {label:"Onderste rij",keys:["Shift","<",...keys.bottom,"Shift"],f:["lp","lp","lr","lm","li","li","ri","ri","rm","rr","rp","rp","rp"]}
+  ];
+  return <div className={`computer-shell ${laptop?"laptop-shell":"desktop-shell"} ${model}`}>
+    <div className="computer-screen-hint"><span>{model==="thinkpad"?"LENOVO THINKPAD":model==="dell-desktop"?"DELL DESKTOP":model==="hp-laptop"?"HP LAPTOP":"HP DESKTOP"}</span><small>{laptop?"COMPACT LAPTOP":"FULL-SIZE ISO 105"}</small></div>
+    <div className="computer-keyboard-body">
+      <div className="computer-main-keys">
+        <div className="computer-function-row">{["Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12",...(laptop?["PrtSc","Home","End"]:["PrtSc","ScrLk","Pause"])].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>
+        {rows.map((row,ri)=><div className={`hp-keyboard-row hp-row-${ri}`} key={row.label}>{row.keys.map((key,i)=><span key={i} className={`hp-key ${row.f[i]?`finger-${row.f[i]}`:"hp-neutral-key"} ${ri===2&&(i===4||i===7)?"finger-home-key":""}`}>{key}</span>)}</div>)}
+        <div className="computer-modifier-row">{modifier.map((key,i)=><span key={i} className={`hp-key ${key==="SPATIEBALK"?"hp-space-key hp-neutral-key":"hp-neutral-key"}`}>{key}</span>)}</div>
+      </div>
+      {!laptop&&<div className="computer-extra-keys">
+        <div className="hp-navigation-cluster"><b>NAVIGATIE</b><div className="hp-nav-row">{["Insert","Home","PgUp"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div><div className="hp-nav-row">{["Delete","End","PgDn"].map(k=><span className="hp-key hp-neutral-key" key={k}>{k}</span>)}</div><div className="hp-arrow-pad"><i></i><span className="hp-key hp-neutral-key">↑</span><i></i><span className="hp-key hp-neutral-key">←</span><span className="hp-key hp-neutral-key">↓</span><span className="hp-key hp-neutral-key">→</span></div></div>
+        <div className="hp-numpad"><b>NUMERIEK BLOK</b>{[["Num","/","*","-"],["7","8","9","+"],["4","5","6","+"],["1","2","3","Enter"],["0",",","." ]].map((row,i)=><div className="hp-numpad-row" key={i}>{row.map((key,j)=><span className="hp-key hp-neutral-key" key={j}>{key}</span>)}</div>)}</div>
+      </div>}
+      {laptop&&<div className="laptop-arrow-keys">{["Home","↑","PgUp","←","↓","→","End","PgDn"].map(key=><span className="hp-key hp-neutral-key" key={key}>{key}</span>)}</div>}
+    </div>
+    <div className="computer-footnote">Schematische weergave van een echte toetsenbordindeling. De exacte toetsen kunnen per computermodel verschillen.</div>
   </div>;
 }
 
