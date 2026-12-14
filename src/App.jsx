@@ -801,10 +801,15 @@ export default function App() {
               <button type="button" className="outline-btn" aria-expanded={lessonFingerGuideOpen} onClick={()=>setLessonFingerGuideOpen(open=>!open)}>{lessonFingerGuideOpen?"Verbergen":"Vingerbegeleiding tonen"} {lessonFingerGuideOpen?"↑":"↓"}</button>
             </div>
             {lessonFingerGuideOpen&&<div className="lesson-finger-reference-content">
-              <div className="lesson-finger-mini-keyboard">
-                {[{label:"Bovenste rij",keys:activeKeys.top},{label:"Basisrij",keys:activeKeys.home},{label:"Onderste rij",keys:activeKeys.bottom}].map((row,ri)=><div className="finger-keyboard-row-wrap" key={row.label}><span className="finger-row-label">{row.label}</span><div className={`key-row finger-key-row ${ri===1?"indent":ri===2?"indent-more":""}`}>{row.keys.map((key,i)=><div className={`key finger-key finger-${i===0?"lp":i===1?"lr":i===2?"lm":i<=4?"li":i<=6?"ri":i===7?"rm":i===8?"rr":"rp"} ${ri===1&&(i===3||i===6)?"finger-home-key":""}`} key={i}>{key.trim()}</div>)}</div></div>)}
-                <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
+              <div className="computer-picker lesson-computer-picker">
+                <label htmlFor="lesson-computer-model">Kies jouw computer of Chromebook</label>
+                <select id="lesson-computer-model" value={computerModel} onChange={event=>setComputerModel(event.target.value)}>
+                  {computerOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+                <p>{computerDescriptions[computerModel]}</p>
               </div>
+              <KeyboardPreview layout={keyboardLayout} model={computerModel} />
+              <div className="finger-thumb-guide"><span>🟠</span><b>DUIMEN</b><small>Spatiebalk</small></div>
               <div className="lesson-finger-mini-legend">
                 {[["lp","Linkerpink"],["lr","Linkerringvinger"],["lm","Linkermiddelvinger"],["li","Linkerwijsvinger"],["ri","Rechterwijsvinger"],["rm","Rechtermiddelvinger"],["rr","Rechterringvinger"],["rp","Rechterpink"]].map(([color,label])=><span key={color}><i className={`finger-color-swatch finger-${color}`}></i>{label}</span>)}
                 <span><i className="finger-color-swatch finger-thumb-swatch"></i>Duimen: spatiebalk</span>
