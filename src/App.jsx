@@ -159,12 +159,13 @@ function buildLessonExercises(item) {
     : (clean+" "+clean).trim();
   const challenge=sentences.length>1 ? [...sentences].reverse().join(" ") : [...tokens].reverse().join(" ");
   const repeatPattern=(firstWords.length?firstWords:["typ","rustig"]).join(" · ");
+  const focus=item.focus||"Nauwkeurige vingerbewegingen en een gelijkmatig ritme.";
   return [
-    {title:"Letters en patronen",kind:"Techniek",instruction:"Begin rustig. Herhaal het patroon en let op de juiste vinger bij elke toets.",focus:"Vingercontrole en een gelijkmatig ritme",text:Array(3).fill(repeatPattern).join("   ")},
-    {title:"Woorden trainen",kind:"Woordherkenning",instruction:"Typ elk woord duidelijk en laat een kleine, vaste ruimte tussen de woorden.",focus:"Vlot woordherkenning zonder naar je handen te kijken",text:wordDrill},
-    {title:"Zinnen en ritme",kind:"Ritme",instruction:"Typ de zinnen in een gelijkmatig tempo. Let op hoofdletters, spaties en leestekens.",focus:"Vloeiende zinnen en leestekens",text:sentenceDrill},
-    {title:"Volledige oefentekst",kind:"Toepassing",instruction:"Pas de techniek toe op de volledige tekst. Geef nauwkeurigheid voorrang op snelheid.",focus:"De techniek toepassen in context",text:clean},
-    {title:"Einduitdaging",kind:"Uitdaging",instruction:"Laat zien wat je hebt geleerd. Houd je ritme vast en probeer zo weinig mogelijk fouten te maken.",focus:"Zelfstandig en nauwkeurig typen",text:challenge}
+    {title:"Techniek activeren",kind:"Gerichte start",instruction:"Start gecontroleerd. Gebruik de juiste vingers, houd je handen ontspannen en keer na elke beweging terug naar je basispositie.",focus:item.goal||focus,text:Array(3).fill(repeatPattern).join("   ")},
+    {title:"Woordcontrole",kind:"Woordtraining",instruction:"Typ elk woord volledig. Let op de lettervolgorde, de overgangen tussen vingers en de spaties tussen woorden.",focus:"Correcte woordvormen en stabiele vingerkeuze.",text:wordDrill},
+    {title:"Ritme en samenhang",kind:"Zinstraining",instruction:"Lees de zin kort vooruit. Typ in woordgroepen en behoud een gelijkmatig tempo, ook bij leestekens.",focus:"Vloeiende overgangen, spaties en interpunctie.",text:sentenceDrill},
+    {title:"Toepassing in context",kind:"Praktijkopdracht",instruction:"Pas de techniek zelfstandig toe in de volledige tekst. Geef nauwkeurigheid voorrang op snelheid en herstel rustig na een fout.",focus:"Toepassen van het lesdoel in doorlopende tekst.",text:clean},
+    {title:"Beheersingsproef",kind:"Eindopdracht",instruction:"Voer de eindopdracht zelfstandig uit. Behoud je techniek tot de laatste letter en controleer je nauwkeurigheid achteraf.",focus:"Aantonen dat je het lesdoel beheerst.",text:challenge}
   ];
 }
 
@@ -791,9 +792,15 @@ export default function App() {
           <section className="lesson-theory-panel panel">
             <div className="lesson-section-label"><span>01</span><div><span className="eyebrow">EERST BEGRIJPEN</span><h2>Theorie van deze les</h2></div></div>
             <p>{lesson.explain}</p>
-            {lesson.goal&&<div className="lesson-individual-goal"><strong>🎯 Lesdoel</strong><span>{lesson.goal}</span></div>}
-            {lesson.mistake&&<div className="lesson-common-mistake"><strong>Let op</strong><span>{lesson.mistake}</span></div>}
-            <div className="lesson-theory-tip"><strong>Trainingsfocus</strong><span>{lesson.focus||"Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst."}</span></div>
+            {lesson.goal&&<div className="lesson-individual-goal"><strong>🎯 Centraal leerdoel</strong><span>{lesson.goal}</span></div>}
+            <div className="lesson-outcomes">
+              <div className="lesson-outcomes-heading"><span>LEERRESULTATEN</span><b>Na deze les kun je</b></div>
+              <div className="lesson-outcome"><i>01</i><span>De aangeleerde techniek bewust en correct uitvoeren.</span></div>
+              <div className="lesson-outcome"><i>02</i><span>De vaardigheid toepassen in woorden en volledige zinnen.</span></div>
+              <div className="lesson-outcome"><i>03</i><span>Je tempo controleren en nauwkeurigheid boven haast plaatsen.</span></div>
+            </div>
+            {lesson.mistake&&<div className="lesson-common-mistake"><strong>⚠ Veelvoorkomende fout</strong><span>{lesson.mistake}</span></div>}
+            <div className="lesson-theory-tip"><strong>Professionele trainingsfocus</strong><span>{lesson.focus||"Werk rustig en nauwkeurig. Houd je polsen ontspannen, gebruik de juiste vingers en kijk naar het scherm. Snelheid komt pas nadat je de bewegingen goed beheerst."}</span></div>
           </section>
           <section className="lesson-finger-reference panel">
             <div className="lesson-finger-reference-head">
